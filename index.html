@@ -302,20 +302,30 @@ const Zonas = (() => {
   function tint(a, b) {
     const d = E(Math.cos(a[0] * TAU) * a[1] - Math.cos(b[0] * TAU) * b[1], Math.sin(a[0] * TAU) * a[1] - Math.sin(b[0] * TAU) * b[1]);
     let q = Math.abs(a[0] - b[0]); q = Math.min(q, 1 - q);
-    return !neutral(a) && !neutral(b) && q < 0.07 ? d * 0.6 : d;
+    const lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    return !neutral(a) && !neutral(b) && (q < 0.07 || q < 0.13 && lo < hi * 0.7) ? d * 0.6 : d;
   }
   function detail(c, b, blade) {
     if (black(c)) return b[1] * b[2] > 0.3 ? 2 : 0;
     if (tint(c, b) > SAME) return 1;
     return neutral(c) && neutral(b) && !blade && Math.abs(c[2] - b[2]) > 0.5 ? 1 : 0;
   }
+  /* 1 = bem mais vivo que a base (linha que brilha), 2 = bem mais claro (friso), 3 = bem mais escuro; -1..-3 = no meio do caminho */
+  function step(c, b, blade) {
+    const vivid = c[1] * c[2] - b[1] * b[2], light = c[2] - b[2];
+    if (b[1] * b[2] < 0.35 && c[2] > 0.5 && vivid > 0.12) return vivid > 0.35 ? 1 : -1;
+    if (blade) return 0;
+    if (b[2] < 0.5 && light > 0.15) return light > 0.33 ? 2 : -2;
+    if (b[2] > 0.6 && light < -0.15) return light < -0.35 ? 3 : -3;
+    return 0;
+  }
   const bin = c => neutral(c) ? 12 : Math.trunc(c[0] * 12) % 12;
-  function bases(px, C, ids, all) {
+  function bases(px, C, ids, all, on) {
     const base = [];
     for (let g = 0; g < 4; g++) {
       const size = new Array(13).fill(0), sum = size.map(() => [0, 0, 0]), list = [];
       for (let i = 0; i < ids.length; i++) {
-        if (ids[i] !== g || all.area[i] <= 0 || px[i * 4 + 3] <= 20) continue;
+        if (ids[i] !== g || all.area[i] <= 0 || px[i * 4 + 3] <= 20 || on[i]) continue;
         const c = at(C, i), k = bin(c); list.push(i); size[k] += all.area[i]; for (let a = 0; a < 3; a++) sum[k][a] += c[a] * all.area[i];
       }
       const votes = new Array(13).fill(0); for (let k = 0; k < 13; k++) if (size[k]) for (let a = 0; a < 3; a++) sum[k][a] /= size[k];
@@ -338,8 +348,42 @@ const Zonas = (() => {
     for (let i = 0; i < ids.length; i++) { if (ids[i] || all.area[i] <= 0 || px[i * 4 + 3] <= 20) continue; const c = at(C, i), b = sum[bin(c)], a = all.area[i]; for (let k = 0; k < 3; k++) b[k] += c[k] * a; b[3] += a; total += a; }
     return sum.filter(b => total > 0 && b[3] > total * 0.2).map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]);
   }
-  function classify(px, all) {
-    const n = all.ids.length, ids = all.ids.slice(), C = hsbAll(px); let base = bases(px, C, ids, all), bits = 0;
+  /* mesmo matiz, mas dois tons bem separados (quase nada no meio): o tom menor e desenho; degrade continua sombra */
+  function contrast(px, C, ids, all, base, kinds, share) {
+    const n = ids.length, far = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), mid = far.map(() => [0, 0, 0, 0]), tot = [0, 0, 0, 0], st = new Int8Array(n);
+    let white = 0, ramp = 0; const bb = base[BLADE], live = bb && bb[1] * bb[2] > 0.3;
+    for (let i = 0; i < n; i++) {
+      const g = ids[i], b = base[g]; if (px[i * 4 + 3] <= 20 || !b) continue; const c = at(C, i), w = all.area[i]; tot[g] += w;
+      if (live && g === BLADE && c[2] > 0.6) {
+        let q = Math.abs(c[0] - b[0]); q = Math.min(q, 1 - q);
+        if (kinds[i] === 1 && (neutral(c) || q < 0.13)) { st[i] = 9; white += w; continue; }
+        if (!kinds[i] && q < 0.13 && c[1] < b[1] * 0.85) ramp += w;
+      }
+      if (kinds[i]) continue; const k = st[i] = step(c, b, g === BLADE); if (k > 0) far[g][k] += w; else if (k < 0) mid[g][-k] += w;
+    }
+    const move = (i, to) => { const e = all.element[i]; if (e >= 0) { share[kinds[i]][e] -= all.area[i]; share[to][e] += all.area[i]; } kinds[i] = to; };
+    for (let i = 0; i < n; i++) {
+      const g = ids[i], k = st[i];
+      if (k === 9) { if (ramp > white * 0.3) move(i, 0); }      // o fio da lamina clareia ate o branco: e brilho dela
+      else if (k > 0 && far[g][k] >= tot[g] * 0.01 && far[g][k] <= tot[g] * (g === BLADE ? 0.3 : 0.45) && mid[g][k] <= far[g][k] * 0.6) move(i, 1);
+    }
+  }
+  /* o que a camada de brilho acende, nas partes em que ela e so um detalhe diferente do resto (veias, runas) */
+  function lit(light, px, C, ids, all) {
+    const n = ids.length, on = new Uint8Array(n), some = [0, 0, 0, 0], rest = [0, 1, 2, 3].map(() => [0, 0, 0]); if (!light || light.length !== n * 4) return on;
+    for (let i = 0; i < n; i++) {
+      if (px[i * 4 + 3] <= 20) continue; const g = ids[i], w = all.area[i];
+      if (light[i * 4 + 3] > 20 && Math.max(light[i * 4], light[i * 4 + 1], light[i * 4 + 2]) > 100) { on[i] = 1; some[g] += w; }
+      else { rest[g][0] += w; rest[g][1] += C[i * 3 + 1] * C[i * 3 + 2] * w; rest[g][2] += C[i * 3 + 2] * w; }
+    }
+    for (let i = 0; i < n; i++) {
+      if (!on[i]) continue; const g = ids[i], [w, vivid, bright] = rest[g];
+      if (!(w > 0) || vivid > w * 0.35 || some[g] >= (some[g] + w) * 0.35 || C[i * 3 + 1] * C[i * 3 + 2] < vivid / w + 0.2 && (g === BLADE || C[i * 3 + 2] < bright / w + 0.35)) on[i] = 0;
+    }
+    return on;
+  }
+  function classify(px, all, light) {
+    const n = all.ids.length, ids = all.ids.slice(), C = hsbAll(px), on = lit(light, px, C, ids, all); let base = bases(px, C, ids, all, on), bits = 0;
     for (const e of all.element) if (e >= bits) bits = e + 1;
     const guard = base[BLADE] ? families(px, C, ids, all).filter(g => detail(g, base[BLADE], true) !== 0) : [];
     if (guard.length) {
@@ -350,15 +394,17 @@ const Zonas = (() => {
         const e = all.element[i]; if (e < 0) continue; total[e] += all.area[i]; if (near[i]) same[e] += all.area[i];
       }
       for (let i = 0; i < n; i++) { if (ids[i] !== BLADE || all.along[i] > 0.12 || px[i * 4 + 3] <= 20) continue; const e = all.element[i]; if (e < 0 || total[e] <= 0 ? near[i] : same[e] > total[e] * 0.5) ids[i] = 0; }
-      base = bases(px, C, ids, all);
+      base = bases(px, C, ids, all, on);
     }
     const kinds = new Uint8Array(n), share = [0, 1, 2].map(() => new Float32Array(bits));
     for (let i = 0; i < n; i++) { const b = base[ids[i]]; if (px[i * 4 + 3] <= 20 || !b) continue; kinds[i] = detail(at(C, i), b, ids[i] === BLADE); if (all.element[i] >= 0) share[kinds[i]][all.element[i]] += all.area[i]; }
+    contrast(px, C, ids, all, base, kinds, share);
     const z = new Int8Array(n);
     for (let i = 0; i < n; i++) {
       if (px[i * 4 + 3] <= 20) { z[i] = -1; continue; }
       const e = all.element[i]; let d = kinds[i] === 1;
       if (e >= 0) { const s = share[0][e] + share[1][e] + share[2][e]; if (share[1][e] + share[2][e] > s * 0.75) d = true; else if (share[1][e] < s * 0.03) d = false; }
+      if (on[i]) d = true;
       z[i] = ids[i] === BLADE ? (d ? 6 : 7) : (d ? 3 : 0) + ids[i];
     }
     return z;
@@ -697,7 +743,7 @@ const Motor = ((fflate, Zonas, Classes) => {
         else for (const k in c.uv || {}) if (Q[k]) R[k] = [...c.uv[k].uv, ...c.uv[k].uv_size];
         for (const k in R) {
           const [u, w, a, h] = R[k]; if (!Q[k]) continue; const uv = [[u + a, w], [u + a, w + h], [u, w + h], [u, w]]; if (k === 'north' || k === 'east' || k === 'west') uv.splice(0, 4, [u, w], [u, w + h], [u + a, w + h], [u + a, w]); if (k === 'south') uv.splice(0, 4, [u, w], [u, w + h], [u + a, w + h], [u + a, w]);
-          const f = []; Q[k].forEach((p, n) => { const pv = c.pivot || b.pivot || [0, 0, 0]; p = tr(p, [-pv[0], pv[1], pv[2]], c.rotation); for (let q = b, z = 0; q && z++ < 30; q = by[q.parent]) { const o = q.pivot || [0, 0, 0]; p = tr(p, [-o[0], o[1], o[2]], q.rotation); } f.push(...p, uv[n][0] / W, uv[n][1] / H); }); F.push(f);
+          const f = []; Q[k].forEach((p, n) => { const pv = c.pivot || b.pivot || [0, 0, 0]; p = tr(p, [-pv[0], pv[1], pv[2]], c.rotation); for (let q = b, z = 0; q && z++ < 30; q = by[q.parent]) { const o = q.pivot || [0, 0, 0]; if (!/^armor_?(head|body|(right|left)_?(arm|leg|boot))$/i.test(q.name)) p = tr(p, [-o[0], o[1], o[2]], q.rotation); } f.push(...p, uv[n][0] / W, uv[n][1] / H); }); F.push(f);
         }
       }
     }
@@ -732,7 +778,7 @@ const Motor = ((fflate, Zonas, Classes) => {
   }
   const GECKO = [[/^(armor)?_?head|helmet|^hat$/i, 'head', ['head']], [/^(armor)?_?right_?arm/i, 'right_arm', ['chest']], [/^(armor)?_?left_?arm/i, 'left_arm', ['chest']], [/^(armor)?_?body|chest|torso/i, 'body', ['chest', 'legs']], [/^(armor)?_?right_?boot|right_?foot/i, 'right_leg', ['feet']], [/^(armor)?_?left_?boot|left_?foot/i, 'left_leg', ['feet']], [/^(armor)?_?right_?leg/i, 'right_leg', ['legs']], [/^(armor)?_?left_?leg/i, 'left_leg', ['legs']], [/waist|belt|legging/i, 'body', ['legs']]];
   function armaduraGeo(g) {
-    const slots = {}; for (const n of g.nomes) { let hit = null; for (let q = g.by[n], z = 0; q && !hit && z++ < 30; q = g.by[q.parent]) hit = GECKO.find(r => r[0].test(q.name) && /armor|boot|helmet|leg|arm|head|body|chest|torso|waist/i.test(q.name)); if (!hit || !g.ossos[n].length) continue; const slot = hit[1] === 'body' && hit[2].length > 1 ? 'chest' : hit[2][0], [px, py] = PIVO[hit[1]] || [0, 0]; for (const f of g.ossos[n]) { const o = f.slice(); for (let k = 0; k < 4; k++) { o[k * 5] = f[k * 5] - px; o[k * 5 + 1] = 24 - f[k * 5 + 1] - py; } (((slots[slot] ||= {})[hit[1]]) ||= []).push(normal(o)); } }
+    const slots = {}; for (const n of g.nomes) { let hit = null; for (let q = g.by[n], z = 0; q && !hit && z++ < 30; q = g.by[q.parent]) hit = GECKO.find(r => r[0].test(q.name) && /armor|boot|helmet|leg|arm|head|body|chest|torso|waist/i.test(q.name)); if (!hit || !g.ossos[n].length) continue; const slot = hit[1] === 'body' && hit[2].length > 1 ? 'chest' : hit[2][0], [px, py] = PIVO[hit[1]] || [0, 0]; for (const f of g.ossos[n]) { const o = f.slice(); for (let k = 0; k < 4; k++) { o[k * 5] = -f[k * 5] - px; o[k * 5 + 1] = 24 - f[k * 5 + 1] - py; }   /* no GeckoLib o lado e o contrario do modelo do jogo */ (((slots[slot] ||= {})[hit[1]]) ||= []).push(normal(o)); } }
     return slots;
   }
   /* faces do corpo inteiro, em pe, para dividir e mostrar */
@@ -854,9 +900,11 @@ const Motor = ((fflate, Zonas, Classes) => {
     }
     let len = 0; for (const f of pieces[0].faces) for (let i = 0; i < 4; i++) len = Math.max(len, Math.hypot(f[i * 5] - pieces[0].hand[0], f[i * 5 + 1] - pieces[0].hand[1], f[i * 5 + 2] - pieces[0].hand[2]));
     const cru = it.ef ? pieces.map(p => ({ faces: p.faces.map(f => f.slice()), fixed: p.fixed, hand: p.hand })) : null, info = Zonas.layout(pieces, kind); let under = null; const S = [];
+    const quadro = (im, w, h, cols, k) => { const px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(im.px.subarray(((Math.trunc(k / cols) * h + y) * im.w + k % cols * w) * 4, ((Math.trunc(k / cols) * h + y) * im.w + k % cols * w + w) * 4), y * w * 4); return px; };
+    const luz = sup.find(s => s[2]), brilho = (w, h) => { if (!luz) return null; const im = png(v, luz[0]); return im.fw === w && im.fh === h ? quadro(im, w, h, Math.max(1, Math.trunc(im.w / w)), 0) : null; };
     for (const [p, F, light] of sup) {
       const im = png(v, p), w = im.fw, h = im.fh, cols = Math.max(1, Math.trunc(im.w / w)), n = cols * Math.max(1, Math.trunc(im.h / h)), R = Zonas.regions(info, F, w, h), frames = [], zs = [];
-      for (let k = 0; k < n; k++) { const px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(im.px.subarray(((Math.trunc(k / cols) * h + y) * im.w + k % cols * w) * 4, ((Math.trunc(k / cols) * h + y) * im.w + k % cols * w + w) * 4), y * w * 4); const z = Zonas.classify(px, R); if (light) Zonas.overlay(z, px, R, under && under.px, under && under.z); frames.push(px); zs.push(z); }
+      for (let k = 0; k < n; k++) { const px = quadro(im, w, h, cols, k), z = Zonas.classify(px, R, light ? null : brilho(w, h)); if (light) Zonas.overlay(z, px, R, under && under.px, under && under.z); frames.push(px); zs.push(z); }
       const s = { arquivo: p, faces: F, light, w, h, cols, im, frames, zonas: zs, auto: zs.map(z => z.slice()), R }; if (!light && !under) under = { px: frames[0], z: zs[0] }; S.push(s);
     }
     return it.pronto = { sup: S, info, kind, len, cru, mudou: false };
