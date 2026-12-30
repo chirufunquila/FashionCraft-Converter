@@ -1,0 +1,1130 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Conversor Fashioncraft</title>
+<meta name="claude:search" content="Ferramenta que transforma armas, armaduras, escudos e bainhas de mods, resource packs e datapacks do Minecraft em um pacote .fcp para o mod Fashioncraft. Em português, inglês, espanhol e chinês. A pessoa solta os arquivos, vê cada arma girando em 3D com as partes coloridas, corrige pecinhas e baixa o pacote. Conversor de mods, editor de partes, visualizador de modelos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191416);--ink:light-dark(#24171b,#f6ecee);--soft:light-dark(#6a5a5f,#b9a7ac);--line:light-dark(#e2d5d8,#40333a);--card:light-dark(#f8f1f2,#241c20);--red:light-dark(#b0122f,#e0304f);--top:#9d0f2a;--stage:#2a2f38}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans","Atkinson Hyperlegible",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px}p{margin:0}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin-inline:auto}
+header{background:var(--top);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+header .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 36px;align-items:center}
+#topo{display:flex;gap:8px 16px;align-items:flex-start;justify-content:space-between}#lingua{flex:none}#lingua{background:#86091f;color:#fff;border-color:#ffb3c1}#lingua option{background:#fff;color:#222}
+header p{margin-top:8px;max-width:46ch;color:#ffe3e8}
+#solta{display:grid;place-items:center;text-align:center;gap:4px;border:3px dashed #ffb3c1;padding:18px;min-height:118px;cursor:pointer;background:#86091f;font-weight:700;font-size:18px}
+#solta small{font-weight:400;font-size:15px;color:#ffe3e8}#solta.sobre{background:#fff;color:#9d0f2a;border-color:#fff}#solta.sobre small{color:inherit}
+#solta:focus-within{outline:3px solid #fff;outline-offset:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:26px 36px;padding-block:24px 110px;align-items:start}
+button,select,input[type=text],input[type=search]{font:inherit;color:inherit;border:2px solid var(--line);background:var(--bg);min-height:44px;padding:6px 12px;border-radius:0}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--red)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1a0a0e)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.linha>input{flex:1 1 160px}.linha>select{flex:0 1 190px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:14px}
+.c{position:relative;background:var(--card);border:2px solid transparent}.c.on{border-color:var(--red)}.c.fora canvas{opacity:.35}
+.c>button{display:block;width:100%;border:0;background:none;padding:0;text-align:left}
+.c canvas{display:block;width:100%;height:118px;background:var(--stage);object-fit:contain}
+.c b,.c i{display:block;padding-inline:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.c b{padding-top:6px}.c i{font-style:normal;color:var(--soft);font-size:13px;padding-bottom:7px}
+.c label{position:absolute;top:0;left:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.c input{width:20px;height:20px;accent-color:#e0304f;margin:0}
+.c em{position:absolute;top:6px;right:6px;background:#ffd400;color:#221;font-style:normal;font-size:13px;padding:0 6px;font-weight:700}
+#mais{width:100%;margin-top:12px}
+#ver{position:sticky;top:12px}
+#palco{position:relative;background:var(--stage);margin-top:12px}#palco canvas{display:block;width:100%;height:clamp(300px,52vh,560px);touch-action:none;cursor:grab}
+#palco.pinta canvas{cursor:crosshair}#palco p{padding:6px 12px 8px;color:#d5dae3;font-size:14px}
+#partes{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px;margin-top:10px}
+#partes button{display:flex;align-items:center;gap:8px;text-align:left;font-size:14px;line-height:1.15;padding:4px 8px}#partes s{flex:none;width:22px;height:22px;border:2px solid #0006}
+.dica{color:var(--soft);font-size:15px;margin-top:10px}
+#fim{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:3px solid var(--red);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+#fim .g{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#fim input{flex:1 1 160px;max-width:300px}#fim output{flex:1 1 200px;font-size:15px}
+#baixar{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1a0a0e);font-weight:700;padding-inline:20px}
+details{margin-top:14px;font-size:15px}summary{cursor:pointer;min-height:32px}details ul{margin:6px 0;padding-left:20px;color:var(--soft)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:860px){header .g,main{grid-template-columns:minmax(0,1fr)}#ver{position:static;order:-1}#palco canvas{height:320px}#lista{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}}
+</style><style>[hidden]{display:none!important}</style></head><body>
+<header><div class="g">
+  <div><div id="topo"><h1 data-t="titulo">Conversor Fashioncraft</h1><label class="vh" for="lingua" data-t="lingua">Idioma</label><select id="lingua"></select></div><p data-t="intro"></p></div>
+  <label id="solta"><span data-t="solta"></span><small data-t="solta2"></small><input id="arquivos" type="file" multiple accept=".jar,.zip,.fcp"></label>
+</div></header>
+<main class="g">
+  <section data-a="itensL">
+    <h2 id="tit"></h2>
+    <p class="dica" id="sub"></p>
+    <div class="linha" id="filtros" style="margin-top:12px" hidden>
+      <label class="vh" for="busca" data-t="buscar"></label><input id="busca" type="search" data-p="buscarP">
+      <label class="vh" for="fpack">Mod</label><select id="fpack"></select><label class="vh" for="ftipo" data-t="tipoL"></label><select id="ftipo"></select>
+      <button id="todos" data-t="marcar"></button><button id="nenhum" data-t="desmarcar"></button>
+    </div>
+    <div id="lista"></div><button id="mais" data-t="mais" hidden></button>
+    <details id="avisos" hidden><summary></summary><ul></ul></details>
+  </section>
+  <section id="ver" data-a="escolhida">
+    <h2 id="nome"></h2><p class="dica" id="info" style="margin-top:4px"></p>
+    <div id="palco"><canvas id="cv"></canvas><p id="ajuda"></p></div>
+    <div class="linha" style="margin-top:10px" role="group" data-a="ferramentas">
+      <button data-f="girar" data-t="girar"></button><button data-f="peca" data-t="peca"></button><button data-f="cor" data-t="cor"></button><button data-f="pincel" data-t="pincel"></button>
+      <button id="modo" aria-pressed="false" data-t="verPartes"></button><button id="desfaz" data-t="desfazer" disabled></button><button id="auto" data-t="auto" disabled></button>
+    </div>
+    <div id="partes" role="group" data-a="partes"></div>
+    <p class="dica" id="expl"></p>
+  </section>
+</main>
+<div id="fim"><div class="g"><label class="vh" for="pnome" data-t="nomePack"></label><input id="pnome" type="text" maxlength="40"><button id="baixar" data-t="baixar" disabled></button><output id="estado" aria-live="polite"></output></div></div>
+<script>/*! fflate 0.8.2, licenca MIT, (c) Arjun Barrett */
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",(function(e){return s(e,null)})).on("message",(function(e){return s(null,e)})).on("exit",(function(e){e&&!u&&s(Error("exited with code "+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],l=n-t[o],c=u[t[o]-1]++<<l,p=c|(1<<l)-1;c<=p;++c)a[v[c]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&&!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&&(e=new n(3*u));var d=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]<<8,q=J+Z;if(q>u){v&&I(0);break}p&&d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N<G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1<<P)-1,Y=y(j,P,1);for(N=0;N<L;){var J,K=Y[S(t,m,B)];if(m+=15&K,(J=K>>4)<16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&&(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m>F){v&&I(0);break}}p&&d(b+131072);for(var X=(1<<C)-1,$=(1<<U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&X])>>4;if((m+=15&Q)>F){v&&I(0);break}if(Q||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&$],et=rt>>4;if(rt||I(3),m+=15&rt,W=c[et],et>3){var it=o[et];W+=A(t,m)&(1<<it)-1,m+=it}if(m>F){v&&I(0);break}p&&d(b+131072);var ot=b+nt;if(b<W){var st=f-W,at=Math.min(W,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&&l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},E=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f<i[p].f?l++:p++],f=i[l!=c&&i[l].f<i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o<s;++o)a[o].s>v&&(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g>e){o=0;var y=0,m=g-e,b=1<<m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o<s;++o){var w=a[o].s;if(!(d[w]>e))break;y+=b-(1<<g-d[w]),d[w]=e}for(y>>=m;y>0;){var x=a[o].s;d[x]<e?y-=1<<e-d[x]++-1:++o}for(;o>=0&&y;--o){var z=a[o].s;d[z]==e&&(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H<T.length;++H)++q[31&T[H]];for(H=0;H<I.length;++H)++q[31&I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B>4&&!N[s[B-1]];--B);var Y,J,K,Q,R=p+5<<3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c>=0&&R<=V&&R<=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W<V)),v+=2,W<V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H<B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_<2;++_){var tt=$[_];for(H=0;H<tt.length;++H)F(n,v,X[rt=31&tt[H]]),v+=N[rt],rt>15&&(F(n,v,tt[H]>>5&127),v+=tt[H]>>12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H<l;++H){var nt=a[H];if(nt>255){var rt;E(n,v,Y[257+(rt=nt>>18&31)]),v+=J[rt+257],rt>7&&(F(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;E(n,v,K[et]),v+=Q[et],et>3&&(E(n,v,nt>>5&8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&(l.r||0);if(s){y&&(d[0]=l.r>>3);for(var m=j[s-1],b=m>>13,w=8191&m,x=(1<<a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]<<M^t[n+2]<<S)&x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2<c;++Z){var N=A(Z),P=32767&Z,B=k[N];if(z[P]=B,k[N]=P,O<=Z){var Y=c-Z;if((F>7e3||q>24576)&&(Y>423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J<286;++J)I[J]=0;for(J=0;J<30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&32767;if(Y>2&&N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V<=X&&--R&&P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_<$&&t[Z+_]==t[Z+_-V];++_);if(_>K){if(K=_,Q=V,_>W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J<tt;++J){var rt=Z-V+J&32767,et=rt-z[rt]&32767;et>nt&&(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&32767}if(Q){C[q++]=268435456|f[K]<<18|p[Q];var it=31&f[K],ot=31&p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z<c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&y|d[y/8|0]<<3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z<c+g;Z+=65535){var st=Z+65535;st>=c&&(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=B[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},K=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var l in n+=h,a.prototype)n+=";"+u+".prototype."+l+"="+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o="",s={},a=n.length-1,u=0;u<a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0])):(r[1]&&u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&&(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]<<8},ft=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function bt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&gt(this.o),n&&8,this.s);this.v&&(pt(r,this.o),this.v=0),n&&(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?vt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&&r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8>t.length&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(dt(t)),r&&r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(yt(r,this.o),this.v=0),n&&ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length>2&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Rt(s,a,e,i))}},Vt="undefined"!=typeof TextEncoder&&new TextEncoder,Wt="undefined"!=typeof TextDecoder&&new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&&I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+(1047552&f)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return D(s,0,a)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&&4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&&a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p<0||p>119)&&I(10),ct(t,n,p<<25|c.getMonth()+1<<21|c.getDate()<<16|c.getHours()<<11|c.getMinutes()<<5|c.getSeconds()>>1),n+=4,-1!=o&&(ct(t,n,r.crc),ct(t,n+4,o<0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&&(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&&(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&this.d)this.ondata(I(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&&nn(o),a=i!=t.filename.length||s&&o.length!=s.length,u=i+un(t.extra)+30;i>65535&&this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t<n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&&v.r(),c=1}else c&&l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a<u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i={};Rt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t<l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i<h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&&nn(b),x=w&&w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&&b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m>65535&&M(I(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g<h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&&nn(p),d=v&&v.length,g=un(f.extra);c>65535&&I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&&p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k<i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&&this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&r,c=8&r,p=ht(h,a+26),d=ht(h,a+28);if(f>a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&&(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(x.size=m,x.originalSize=b),v.onfile(x)}return"break"}if(l){if(134695760==n)return u=a+=12+(-2==l&&8),s=3,v.c=0,"break";if(33639248==n)return u=a-=4,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=N,l<0){var d=h.subarray(0,s?u-12-(-2==l&&8)-(134695760==ft(h,u-16)&&4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u>65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&&(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&&(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p<524288||f>.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,"unknown compression type "+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g<f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i>65558)&&I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&&(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&&r.filter,f=0;f<o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&&!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,"unknown compression type "+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});</script>
+<script>/* Divisao das partes: a mesma conta de Zones.java. Face = [x,y,z,u,v]*4 */
+const Zonas = (() => {
+  const BLADE = 3, SAME = 0.38, E = Math.hypot;
+  const area = (f, p, q, r) => {
+    const ax = f[q] - f[p], ay = f[q + 1] - f[p + 1], az = f[q + 2] - f[p + 2], bx = f[r] - f[p], by = f[r + 1] - f[p + 1], bz = f[r + 2] - f[p + 2];
+    return E(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx) / 2;
+  };
+  const TRI = [[0, 5, 10], [0, 10, 15]];
+  function axes(m) {
+    const v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let s = 0; s < 30; s++) for (let p = 0; p < 2; p++) for (let q = p + 1; q < 3; q++) {
+      if (Math.abs(m[p][q]) < 1e-14) continue;
+      const th = (m[q][q] - m[p][p]) / (2 * m[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), n = t * c;
+      for (let k = 0; k < 3; k++) { const a = m[k][p], b = m[k][q]; m[k][p] = c * a - n * b; m[k][q] = n * a + c * b; }
+      for (let k = 0; k < 3; k++) {
+        let a = m[p][k], b = m[q][k]; m[p][k] = c * a - n * b; m[q][k] = n * a + c * b;
+        a = v[p][k]; b = v[q][k]; v[p][k] = c * a - n * b; v[q][k] = n * a + c * b;
+      }
+    }
+    return [0, 1, 2].sort((a, b) => m[b][b] - m[a][a]).map(i => v[i]);
+  }
+  /* imagem 2D: o quadrado inteiro nao diz a forma, as bordas dizem */
+  function shape(faces) {
+    const s = faces.filter(f => { let a = 0; for (const [p, q, r] of TRI) a += Math.abs((f[q + 3] - f[p + 3]) * (f[r + 4] - f[p + 4]) - (f[r + 3] - f[p + 3]) * (f[q + 4] - f[p + 4])) / 2; return a < 0.98; });
+    return s.length > 8 ? s : faces;
+  }
+  function straighten(faces, shaped, hand) {
+    const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], sum = [0, 0, 0]; let total = 0;
+    for (const f of shaped) for (const t of TRI) {
+      const a = area(f, ...t); total += a;
+      for (let i = 0; i < 3; i++) {
+        const si = f[t[0] + i] + f[t[1] + i] + f[t[2] + i]; sum[i] += a * si / 3;
+        for (let j = 0; j < 3; j++) { const sj = f[t[0] + j] + f[t[1] + j] + f[t[2] + j]; m[i][j] += a / 12 * (si * sj + f[t[0] + i] * f[t[0] + j] + f[t[1] + i] * f[t[1] + j] + f[t[2] + i] * f[t[2] + j]); }
+      }
+    }
+    if (total <= 0) return hand[1];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) m[i][j] = m[i][j] / total - sum[i] / total * (sum[j] / total);
+    const [up, side] = axes(m);
+    let min = 1e9, max = -1e9;
+    const dot = (f, i, v, h) => { let s = 0; for (let a = 0; a < 3; a++) s += (f[i * 5 + a] - (h ? hand[a] : 0)) * v[a]; return s; };
+    for (const f of shaped) for (let i = 0; i < 4; i++) { const y = dot(f, i, up, 1); min = Math.min(min, y); max = Math.max(max, y); }
+    let flip = Math.abs(max + min) < (max - min) * 0.1 ? up[1] < 0 : max < -min;
+    const lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (const f of shaped) for (let i = 0; i < 4; i++) { const e = (dot(f, i, up, 1) > 0) !== flip ? 0 : 1, x = dot(f, i, side); lo[e] = Math.min(lo[e], x); hi[e] = Math.max(hi[e], x); }
+    const far = Math.max(0, hi[0] - lo[0]), close = Math.max(0, hi[1] - lo[1]);
+    if (close > far * 2 && close > (max - min) * 0.2) flip = !flip;
+    if (flip) for (let a = 0; a < 3; a++) up[a] = -up[a];
+    let big = 0; for (let a = 1; a < 3; a++) if (Math.abs(side[a]) > Math.abs(side[big])) big = a;
+    if (side[big] < 0) for (let a = 0; a < 3; a++) side[a] = -side[a];
+    const d = [side[1] * up[2] - side[2] * up[1], side[2] * up[0] - side[0] * up[2], side[0] * up[1] - side[1] * up[0]];
+    for (const f of faces) for (let i = 0; i < 4; i++) { const v = [side, up, d].map(r => dot(f, i, r)); for (let a = 0; a < 3; a++) f[i * 5 + a] = v[a]; }
+    return hand[0] * up[0] + hand[1] * up[1] + hand[2] * up[2];
+  }
+  const key = (f, i, u) => Math.round(f[i * 5] * u) + ',' + Math.round(f[i * 5 + 1] * u) + ',' + Math.round(f[i * 5 + 2] * u);
+  function groups(faces, u) {
+    const parent = new Map(), root = v => { let p; while ((p = parent.get(v) ?? v) !== v) v = p; return v; };
+    for (const f of faces) for (let i = 1; i < 4; i++) { const a = root(key(f, i, u)), b = root(key(f, 0, u)); parent.set(a, b); }
+    return f => root(key(f, 0, u));
+  }
+  const med = a => { a = [...a].sort((x, y) => x - y); return a[a.length >> 1]; };
+  function guardEnd(w, low, handle) {
+    const n = w.length, end = Math.min(n - 1, low + (n >> 2)), from = low + Math.trunc((n - low) / 3);
+    const blade = med(w.slice(from, Math.max(from + 1, n - Math.trunc((n - low) / 10))));
+    let peak = low; for (let i = low; i <= end; i++) if (w[i] > w[peak] * 1.02) peak = i;
+    let top = 0;
+    for (let i = low; i <= end; i++) {
+      top = Math.max(top, w[i]);
+      if (w[i] > top * 0.8 || blade < w[i] * 1.2) continue;
+      for (let j = i + 1; j < Math.min(n, i + (n >> 2)); j++) if (w[j] > w[i] * 1.3 && top > w[peak] * 0.45) return Math.max(i, low + 1);
+    }
+    if (w[peak] > blade * 1.25) {
+      let h = peak; while (h < n - 1 && w[h] > blade + (w[peak] - blade) * 0.4) h++;
+      if (h - low <= (n - low) * 0.3) return Math.max(h, low + 1);
+    }
+    let first = 0; for (let i = low; i < Math.min(n, low + 5); i++) first = Math.max(first, w[i]);
+    let h = low; while (h < n - 1 && h - low < 9 && w[h] > (handle + first) / 2) h++;
+    if (h - low >= 9) h = low + 2;
+    return Math.max(h, low + 1);
+  }
+  function cut(faces, min, max, hand, sheath) {
+    const n = 64, len = Math.max(1e-6, max - min), step = len / n, lo = [], hi = [], cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    for (const f of faces) for (let i = 0; i < 4; i++) {
+      let a = i * 5, b = (i + 1) % 4 * 5; if (f[a + 1] > f[b + 1]) [a, b] = [b, a];
+      const from = cl(Math.trunc((f[a + 1] - min) / step), 0, n - 1), to = cl(Math.trunc((f[b + 1] - min) / step), 0, n - 1);
+      for (let k = from; k <= to; k++) {
+        const y = Math.max(f[a + 1], Math.min(f[b + 1], min + (k + 0.5) * step)), t = f[b + 1] - f[a + 1] < 1e-6 ? 0 : (y - f[a + 1]) / (f[b + 1] - f[a + 1]);
+        if (!lo[k]) { lo[k] = [1e9, 1e9]; hi[k] = [-1e9, -1e9]; }
+        for (let c = 0; c < 2; c++) { const v = f[a + c * 2] + t * (f[b + c * 2] - f[a + c * 2]); lo[k][c] = Math.min(lo[k][c], v); hi[k][c] = Math.max(hi[k][c], v); }
+      }
+    }
+    const w = []; for (let i = 0; i < n; i++) w[i] = lo[i] ? hi[i][0] - lo[i][0] + hi[i][1] - lo[i][1] : i ? w[i - 1] : 0;
+    const grip = Math.max(3, Math.min(Math.trunc(n * 2 / 3), Math.trunc((hand - min) / step)));
+    const handle = w.slice(grip - 3, grip + 2).sort((a, b) => a - b)[1];
+    let low = -1, high, sx = 0, sy = 0, side = 0, reach = 1;
+    for (let i = grip; i < Math.trunc(n * 9 / 10); i++) if (w[i] > handle * 1.4) { low = i; break; }
+    let found = -1;
+    if (low < 0) {
+      let peak = 6; for (let i = 6; i < Math.trunc(n * 0.6); i++) if (w[i] > w[peak]) peak = i;
+      const under = med(w.slice(2, Math.max(3, peak - 2))), over = med(w.slice(peak + 3, n - 3));
+      if (w[peak] > under * 1.6 && w[peak] > over * 1.6) { low = peak; while (low > 1 && w[low - 1] > (under + w[peak]) / 2) low--; found = peak; while (found < n - 1 && w[found] > (over + w[peak]) / 2) found++; }
+    }
+    if (found >= 0) high = Math.max(found, low + 1);
+    else if (low < 0) { low = Math.min(n - 2, grip + Math.trunc(n / 12)); high = low + 1; }
+    else {
+      high = guardEnd(w, low, handle);
+      const axis = lo[grip] ? (lo[grip][0] + hi[grip][0]) / 2 : 0; let wide = 0;
+      for (let i = low; i < n; i++) if (lo[i]) wide = Math.max(wide, hi[i][0] - axis, axis - lo[i][0]);
+      const head = (n - low) * step;
+      if (head < len * 0.5 && wide > head * 0.4 && wide > handle * 2.5) {
+        let s = 0, t = 0;
+        for (const f of faces) { const x = (f[0] + f[5] + f[10]) / 3, y = (f[1] + f[6] + f[11]) / 3; if (y < min + low * step || Math.abs(x - axis) > wide * 0.2) continue; const a = area(f, 0, 5, 10); s += a * y; t += a; }
+        sx = axis; sy = t > 0 ? s / t : min + (low + n) / 2 * step; reach = wide; side = wide * 0.2;
+      }
+    }
+    const guard = min + low * step;
+    let pommel = sheath ? min - 1 : min + Math.min((guard - min) * 0.25, len * 0.06);
+    if (!sheath) {
+      const usual = med(w.slice(0, Math.max(1, low)));
+      for (let i = Math.trunc(Math.min(grip - 2, low * 0.4)); i >= 0; i--) if (w[i] > usual * 1.35) { pommel = Math.max(pommel, min + (i + 1) * step); break; }
+    }
+    return { fixed: -1, pommel, guard, high: min + high * step, top: max, sx, sy, side, reach };
+  }
+  const bounds = faces => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const f of faces) for (let i = 0; i < 4; i++) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], f[i * 5 + a]); hi[a] = Math.max(hi[a], f[i * 5 + a]); } return [lo, hi]; };
+
+  /* pieces: [{faces, fixed, hand}]. Endireita as faces no lugar. */
+  function layout(pieces, kind) {
+    const info = new Map(); let next = 0, right = 0, first = true;
+    const split = (faces, len) => {
+      const root = groups(faces, len > 0 ? 6400 / len : 100), sums = new Map(); let all = 0;
+      for (const f of faces) {
+        const k = root(f); let s = sums.get(k); if (!s) sums.set(k, s = { a: 0, x: 0, y: 0, y0: 1e9, y1: -1e9, x0: 1e9, x1: -1e9, id: next++ });
+        const a = area(f, 0, 5, 10) + area(f, 0, 10, 15); all += a; s.a += a; s.x += a * (f[0] + f[5] + f[10] + f[15]) / 4; s.y += a * (f[1] + f[6] + f[11] + f[16]) / 4;
+        for (let i = 0; i < 4; i++) { s.y0 = Math.min(s.y0, f[i * 5 + 1]); s.y1 = Math.max(s.y1, f[i * 5 + 1]); s.x0 = Math.min(s.x0, f[i * 5]); s.x1 = Math.max(s.x1, f[i * 5]); }
+      }
+      for (const f of faces) {
+        const s = sums.get(root(f)), small = s.a > 0 && s.a < all * 0.12;
+        info.set(f, small ? { id: s.id, piece: s.id, whole: len > 0 && s.y1 - s.y0 < len * 0.3, x: s.x / s.a, y: s.y / s.a, size: Math.max(s.y1 - s.y0, s.x1 - s.x0) } : { id: next++, piece: s.id, whole: false, x: 0, y: 0, size: 0 });
+      }
+    };
+    if (kind === 'armor') {
+      const faces = pieces[0].faces; split(faces, 0);
+      const root = groups(faces, 100), ar = new Map();
+      for (const f of faces) ar.set(root(f), (ar.get(root(f)) || 0) + area(f, 0, 5, 10) + area(f, 0, 10, 15));
+      const order = [...ar.keys()].sort((a, b) => ar.get(b) - ar.get(a) || (a < b ? -1 : a > b ? 1 : 0)), rank = new Map(); let part = 0;
+      order.forEach((k, i) => { if (i && ar.get(k) < ar.get(order[i - 1]) * 0.93) part++; rank.set(k, Math.min(2, part)); });
+      for (const f of faces) info.get(f).cut = { fixed: rank.get(root(f)) };
+    } else if (kind === 'shield') {
+      const faces = pieces[0].faces; split(faces, 0); const [lo, hi] = bounds(faces);
+      const c = { shield: 1, x: (lo[0] + hi[0]) / 2, y: (lo[1] + hi[1]) / 2, r: Math.max(1e-6, hi[0] - lo[0], hi[1] - lo[1]) / 1 };
+      c.r = Math.max(1e-6, Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2);
+      for (const f of faces) info.get(f).cut = c;
+    } else {
+      const sheath = pieces.some(p => p.fixed === 2);
+      for (const p of pieces) {
+        if (!p.faces.length) continue;
+        const sh = shape(p.faces), hand = straighten(p.faces, sh, p.hand), [lo, hi] = bounds(sh);
+        const c = p.fixed >= 0 ? { fixed: p.fixed } : cut(sh, lo[1], hi[1], hand, sheath);
+        split(p.faces, hi[1] - lo[1]);
+        const dx = first ? -(lo[0] + hi[0]) / 2 : right + (hi[1] - lo[1]) * 0.06 - lo[0], dz = -(lo[2] + hi[2]) / 2;
+        if (c.fixed < 0) c.sx += dx;
+        for (const f of p.faces) { for (let i = 0; i < 4; i++) { f[i * 5] += dx; f[i * 5 + 2] += dz; } const b = info.get(f); b.x += dx; b.cut = c; }
+        right = hi[0] + dx; first = false;
+      }
+    }
+    return info;
+  }
+  function region(b, x, y) {
+    if (!b) return 0; const c = b.cut;
+    if (c.shield) { const d = Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) / c.r; return d > 0.72 ? 0 : d > 0.35 ? 1 : 2; }
+    if (c.fixed >= 0) return c.fixed;
+    if (b.whole && (c.side <= 0 || b.size < c.side * 1.2)) { x = b.x; y = b.y; }
+    if (c.side > 0 && y >= c.guard) return E(x - c.sx, y - c.sy) < c.side || y < c.sy && Math.abs(x - c.sx) < c.side ? 0 : BLADE;
+    return y >= c.high ? BLADE : y >= c.guard ? 0 : y >= c.pommel ? 1 : 2;
+  }
+  function along(b, x, y) {
+    if (!b || b.cut.shield || b.cut.fixed >= 0) return 0; const c = b.cut;
+    const t = c.side > 0 ? E(x - c.sx, y - c.sy) / c.reach : (y - c.high) / Math.max(1e-6, c.top - c.high);
+    return Math.max(0, Math.min(1, t));
+  }
+  function regions(info, faces, w, h) {
+    const n = w * h, ids = new Int8Array(n).fill(-1), ar = new Float32Array(n), best = new Float32Array(n), al = new Float32Array(n), el = new Int32Array(n).fill(-1), piece = new Int32Array(n).fill(-1);
+    const votes = [0, 1, 2, 3].map(() => new Float32Array(n));
+    for (const f of faces) {
+      const b = info.get(f);
+      for (const [p, q, r] of TRI) {
+        const x0 = f[p + 3] * w, y0 = f[p + 4] * h, x1 = f[q + 3] * w, y1 = f[q + 4] * h, x2 = f[r + 3] * w, y2 = f[r + 4] * h;
+        const a = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(a) < 1e-6) continue;
+        const wt = area(f, p, q, r) / Math.max(1, Math.abs(a) / 2);
+        const L = Math.max(0, Math.floor(Math.min(x0, x1, x2))), R = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2))), T = Math.max(0, Math.floor(Math.min(y0, y1, y2))), B = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+        let any = false;
+        const hit = (i, s, t) => {
+          const X = f[p] + s * (f[q] - f[p]) + t * (f[r] - f[p]), Y = f[p + 1] + s * (f[q + 1] - f[p + 1]) + t * (f[r + 1] - f[p + 1]);
+          ar[i] += wt; votes[region(b, X, Y)][i] += wt; if (wt <= best[i]) return;
+          best[i] = wt; el[i] = b ? b.id : -1; piece[i] = b ? b.piece : -1; al[i] = along(b, X, Y);
+        };
+        for (let y = T; y <= B; y++) for (let x = L; x <= R; x++) {
+          const px = x + 0.5, py = y + 0.5, s = ((px - x0) * (y2 - y0) - (x2 - x0) * (py - y0)) / a, t = ((x1 - x0) * (py - y0) - (px - x0) * (y1 - y0)) / a;
+          if (s < -0.001 || t < -0.001 || s + t > 1.001) continue; any = true; hit(y * w + x, s, t);
+        }
+        const mx = Math.trunc((x0 + x1 + x2) / 3), my = Math.trunc((y0 + y1 + y2) / 3);
+        if (!any && mx >= 0 && my >= 0 && mx < w && my < h) hit(my * w + mx, 1 / 3, 1 / 3);
+      }
+    }
+    for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) if (votes[k][i] > (ids[i] < 0 ? 0 : votes[ids[i]][i])) ids[i] = k;
+    const Q = new Int32Array(n); let H = 0, T = 0;
+    for (let i = 0; i < n; i++) if (ids[i] >= 0) Q[T++] = i;
+    if (!T) ids.fill(0);
+    while (H < T) { const i = Q[H++], x = i % w; for (const k of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (k >= 0 && k < n && ids[k] < 0) { ids[k] = ids[i]; Q[T++] = k; } }
+    return { ids, area: ar, element: el, along: al, piece };
+  }
+
+  // ---- cor. pixels = RGBA (Uint8), hsb em Float32 [h,s,v]*n
+  function hsbAll(px) {
+    const n = px.length >> 2, o = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let h = 0;
+      if (d) { const R = (M - r) / d, G = (M - g) / d, B = (M - b) / d; h = (r === M ? B - G : g === M ? 2 + R - B : 4 + G - R) / 6; if (h < 0) h++; }
+      o[i * 3] = h; o[i * 3 + 1] = M ? d / M : 0; o[i * 3 + 2] = M / 255;
+    }
+    return o;
+  }
+  const at = (c, i) => [c[i * 3], c[i * 3 + 1], c[i * 3 + 2]];
+  const neutral = c => c[1] < 0.2 || c[1] * c[2] < 0.09, black = c => c[2] < 0.12 || c[1] * c[2] < 0.09 && c[2] < 0.4;
+  const TAU = Math.PI * 2;
+  function tint(a, b) {
+    const d = E(Math.cos(a[0] * TAU) * a[1] - Math.cos(b[0] * TAU) * b[1], Math.sin(a[0] * TAU) * a[1] - Math.sin(b[0] * TAU) * b[1]);
+    let q = Math.abs(a[0] - b[0]); q = Math.min(q, 1 - q);
+    return !neutral(a) && !neutral(b) && q < 0.07 ? d * 0.6 : d;
+  }
+  function detail(c, b, blade) {
+    if (black(c)) return b[1] * b[2] > 0.3 ? 2 : 0;
+    if (tint(c, b) > SAME) return 1;
+    return neutral(c) && neutral(b) && !blade && Math.abs(c[2] - b[2]) > 0.5 ? 1 : 0;
+  }
+  const bin = c => neutral(c) ? 12 : Math.trunc(c[0] * 12) % 12;
+  function bases(px, C, ids, all) {
+    const base = [];
+    for (let g = 0; g < 4; g++) {
+      const size = new Array(13).fill(0), sum = size.map(() => [0, 0, 0]), list = [];
+      for (let i = 0; i < ids.length; i++) {
+        if (ids[i] !== g || all.area[i] <= 0 || px[i * 4 + 3] <= 20) continue;
+        const c = at(C, i), k = bin(c); list.push(i); size[k] += all.area[i]; for (let a = 0; a < 3; a++) sum[k][a] += c[a] * all.area[i];
+      }
+      const votes = new Array(13).fill(0); for (let k = 0; k < 13; k++) if (size[k]) for (let a = 0; a < 3; a++) sum[k][a] /= size[k];
+      for (const i of list) {
+        const c = at(C, i), wt = all.area[i] * (g === BLADE ? 0.25 + all.along[i] : 1), bl = black(c);
+        for (let k = 0; k < 13; k++) {
+          const d = size[k] > 0 ? detail(c, sum[k], g === BLADE) : 1;
+          if (d === 2 || d === 0 && bl) votes[k] += wt * (d === 0 && neutral(sum[k]) ? 1 : 0.3);
+          else if (d === 0) votes[k] += wt * (1 - 0.6 * Math.min(1, tint(c, sum[k]) / SAME));
+        }
+      }
+      let best = -1;
+      for (let k = 0; k < 13; k++) { if (!(size[k] > 0)) continue; if (g === BLADE && sum[k][1] * sum[k][2] > 0.3) votes[k] *= 1.35; if (best < 0 || votes[k] > votes[best]) best = k; }
+      base[g] = best < 0 ? null : sum[best];
+    }
+    return base;
+  }
+  function families(px, C, ids, all) {
+    const sum = Array.from({ length: 13 }, () => [0, 0, 0, 0]); let total = 0;
+    for (let i = 0; i < ids.length; i++) { if (ids[i] || all.area[i] <= 0 || px[i * 4 + 3] <= 20) continue; const c = at(C, i), b = sum[bin(c)], a = all.area[i]; for (let k = 0; k < 3; k++) b[k] += c[k] * a; b[3] += a; total += a; }
+    return sum.filter(b => total > 0 && b[3] > total * 0.2).map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]);
+  }
+  function classify(px, all) {
+    const n = all.ids.length, ids = all.ids.slice(), C = hsbAll(px); let base = bases(px, C, ids, all), bits = 0;
+    for (const e of all.element) if (e >= bits) bits = e + 1;
+    const guard = base[BLADE] ? families(px, C, ids, all).filter(g => detail(g, base[BLADE], true) !== 0) : [];
+    if (guard.length) {
+      const same = new Float32Array(bits), total = new Float32Array(bits), near = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (ids[i] !== BLADE || px[i * 4 + 3] <= 20 || all.along[i] > 0.12) continue; const c = at(C, i);
+        if (detail(c, base[BLADE], true) !== 0) for (const g of guard) if (tint(c, g) < 0.3) near[i] = 1;
+        const e = all.element[i]; if (e < 0) continue; total[e] += all.area[i]; if (near[i]) same[e] += all.area[i];
+      }
+      for (let i = 0; i < n; i++) { if (ids[i] !== BLADE || all.along[i] > 0.12 || px[i * 4 + 3] <= 20) continue; const e = all.element[i]; if (e < 0 || total[e] <= 0 ? near[i] : same[e] > total[e] * 0.5) ids[i] = 0; }
+      base = bases(px, C, ids, all);
+    }
+    const kinds = new Uint8Array(n), share = [0, 1, 2].map(() => new Float32Array(bits));
+    for (let i = 0; i < n; i++) { const b = base[ids[i]]; if (px[i * 4 + 3] <= 20 || !b) continue; kinds[i] = detail(at(C, i), b, ids[i] === BLADE); if (all.element[i] >= 0) share[kinds[i]][all.element[i]] += all.area[i]; }
+    const z = new Int8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (px[i * 4 + 3] <= 20) { z[i] = -1; continue; }
+      const e = all.element[i]; let d = kinds[i] === 1;
+      if (e >= 0) { const s = share[0][e] + share[1][e] + share[2][e]; if (share[1][e] + share[2][e] > s * 0.75) d = true; else if (share[1][e] < s * 0.03) d = false; }
+      z[i] = ids[i] === BLADE ? (d ? 6 : 7) : (d ? 3 : 0) + ids[i];
+    }
+    return z;
+  }
+  function overlay(z, px, all, under, uz) {
+    const lit = [0, 0, 0, 0], tot = [0, 0, 0, 0], n = z.length;
+    for (let i = 0; i < n; i++) { const g = all.ids[i]; tot[g] += all.area[i]; if (z[i] >= 0) lit[g] += all.area[i]; }
+    const C = hsbAll(px), U = under && under.length === px.length ? hsbAll(under) : null;
+    for (let i = 0; i < n; i++) {
+      if (z[i] < 0) continue; const g = all.ids[i], alone = lit[g] < tot[g] * (g === BLADE ? 0.4 : 0.5) ? (g === BLADE ? 6 : 3 + g) : z[i], below = U ? uz[i] : -1;
+      if (below < 0) { z[i] = alone; continue; }
+      const a = at(C, i); z[i] = a[2] < 0.2 || a[2] < 0.35 && neutral(a) || tint(a, at(U, i)) <= SAME ? below : alone;
+    }
+  }
+  /* mesma cor, sem ligar para sombra leve: usada pela ferramenta "Cor" */
+  const parecida = (a, b) => black(a) || black(b) ? black(a) && black(b) : tint(a, b) < 0.22 && Math.abs(a[2] - b[2]) < 0.35;
+  return { layout, regions, classify, overlay, bounds, hsbAll, parecida };
+})();
+if (typeof module !== 'undefined') module.exports = Zonas;
+</script>
+<script>/* Le armaduras escritas dentro do codigo Java dos mods (.class): acha o registro, a textura e os cubos do modelo.
+   Nao executa nada do mod: so segue as instrucoes de montar modelo e ignora o resto. */
+const Classes = (() => {
+  const td = new TextDecoder();
+  const CAIXA = 'net/minecraft/client/model/geom/builders/', PARTE = 'net/minecraft/client/model/geom/ModelPart', HUM = 'net/minecraft/client/model/HumanoidModel';
+  function ler(b) {
+    const d = new DataView(b.buffer, b.byteOffset, b.byteLength); if (d.getUint32(0) !== 0xCAFEBABE) return null; let p = 8; const u1 = () => b[p++], u2 = () => (p += 2, d.getUint16(p - 2)), u4 = () => (p += 4, d.getUint32(p - 4));
+    const n = u2(), C = Array(n);
+    for (let i = 1; i < n; i++) {
+      const t = u1();
+      if (t === 1) { const l = u2(); C[i] = td.decode(b.subarray(p, p + l)); p += l; } else if (t === 3) { C[i] = { v: d.getInt32(p) }; p += 4; } else if (t === 4) { C[i] = { v: d.getFloat32(p) }; p += 4; }
+      else if (t === 5) { C[i] = { v: Number(d.getBigInt64(p)) }; p += 8; i++; } else if (t === 6) { C[i] = { v: d.getFloat64(p) }; p += 8; i++; } else if (t === 7) C[i] = { classe: u2() }; else if (t === 8) C[i] = { s: u2() };
+      else if (t === 9 || t === 10 || t === 11) C[i] = { c: u2(), nt: u2() }; else if (t === 12) C[i] = { n: u2(), d: u2() }; else if (t === 15) C[i] = { k: u1(), r: u2() }; else if (t === 16) C[i] = { mt: u2() }; else if (t === 17 || t === 18) C[i] = { b: u2(), nt: u2() }; else if (t === 19 || t === 20) C[i] = { m: u2() }; else return null;
+    }
+    const cls = i => i && C[i] ? C[C[i].classe] : null, ref = i => { const r = C[i], q = C[r.nt]; return { c: r.c ? cls(r.c) : null, n: C[q.n], d: C[q.d], b: r.b }; };
+    u2(); const nome = cls(u2()), pai = cls(u2()), o = { nome, pai, C, cls, ref, met: [], boot: [] }, ifs = u2(); p += ifs * 2;
+    const attrs = f => { for (let k = u2(); k-- > 0;) { const a = C[u2()], l = u4(), q = p; f(a, q); p = q + l; } };
+    for (let k = u2(); k-- > 0;) { p += 6; attrs(() => {}); }
+    for (let k = u2(); k-- > 0;) { const ac = u2(), m = { est: !!(ac & 8), n: C[u2()], d: C[u2()] }; attrs((a) => { if (a === 'Code') { p += 4; const l = u4(); m.cod = b.subarray(p, p + l); } }); o.met.push(m); }
+    attrs(a => { if (a === 'BootstrapMethods') for (let k = u2(); k-- > 0;) { u2(); const A = []; for (let q = u2(); q-- > 0;) A.push(u2()); o.boot.push(A); } });
+    return o;
+  }
+  const args = d => { const r = []; let i = 1; while (d[i] !== ')') { const s = i; while (d[i] === '[') i++; if (d[i] === 'L') i = d.indexOf(';', i); i++; r.push(d.slice(s, i)); } return r; }, volta = d => d.slice(d.indexOf(')') + 1);
+  const LEN = new Uint8Array(256); { const s = (l, ...a) => a.forEach(x => LEN[x] = l); for (let i = 21; i <= 25; i++) LEN[i] = 1; for (let i = 54; i <= 58; i++) LEN[i] = 1; for (let i = 153; i <= 168; i++) LEN[i] = 2; for (let i = 178; i <= 184; i++) LEN[i] = 2; s(1, 16, 18, 169, 188); s(2, 17, 19, 20, 132, 187, 189, 192, 193, 198, 199); s(4, 185, 186, 200, 201); s(3, 197); }
+  /* Segue um metodo em linha reta. gancho(tipo, ref, args, self) devolve o valor, ou undefined para "nao sei". */
+  function rodar(c, m, gancho, inicio = []) {
+    const b = m.cod, P = [], L = inicio.slice(); let i = 0, passos = 0; if (!b) return; const u2 = k => b[k] << 8 | b[k + 1], s2 = k => u2(k) << 16 >> 16;
+    while (i < b.length && passos++ < 200000) {
+      const o = b[i], a = i + 1; let prox = a + LEN[o];
+      if (o === 1) P.push(null); else if (o >= 2 && o <= 8) P.push(o - 3); else if (o === 9 || o === 10) P.push(o - 9); else if (o >= 11 && o <= 13) P.push(o - 11); else if (o === 14 || o === 15) P.push(o - 14);
+      else if (o === 16) P.push(b[a] << 24 >> 24); else if (o === 17) P.push(s2(a)); else if (o >= 18 && o <= 20) { const k = c.C[o === 18 ? b[a] : u2(a)]; P.push(k.s ? c.C[k.s] : k.classe ? { classe: c.C[k.classe] } : k.v); }
+      else if (o >= 21 && o <= 25) P.push(L[b[a]]); else if (o >= 26 && o <= 45) P.push(L[(o - 26) % 4]); else if (o >= 46 && o <= 53) { const k = P.pop(), A = P.pop(); P.push(A && A.itens ? A.itens[k] : undefined); }
+      else if (o >= 54 && o <= 58) L[b[a]] = P.pop(); else if (o >= 59 && o <= 78) L[(o - 59) % 4] = P.pop(); else if (o >= 79 && o <= 86) { const v = P.pop(), k = P.pop(), A = P.pop(); if (A && A.itens) A.itens[k] = v; }
+      else if (o === 87) P.pop(); else if (o === 88) { P.pop(); P.pop(); } else if (o === 89) P.push(P[P.length - 1]); else if (o === 90) { const x = P.pop(), y = P.pop(); P.push(x, y, x); } else if (o === 91) { const x = P.pop(), y = P.pop(), z = P.pop(); P.push(x, z, y, x); } else if (o === 92) P.push(...P.slice(-2)); else if (o === 95) { const x = P.pop(), y = P.pop(); P.push(x, y); }
+      else if (o >= 96 && o <= 115) { const y = P.pop(), x = P.pop(), k = (o - 96) >> 2, int = (o - 96) % 4 < 2; let r = [x + y, x - y, x * y, x / y, x % y][k]; if (int) r = Math.trunc(r); P.push(r); } else if (o >= 116 && o <= 119) P.push(-P.pop()); else if (o >= 120 && o <= 131) { const y = P.pop(), x = P.pop(); P.push([x << y, x << y, x >> y, x >> y, x >>> y, x >>> y, x & y, x & y, x | y, x | y, x ^ y, x ^ y][o - 120]); }
+      else if (o === 132) L[b[a]] = L[b[a]] + (b[a + 1] << 24 >> 24); else if (o >= 133 && o <= 147) { const x = P.pop(); P.push([136, 139, 140, 142, 143].includes(o) && typeof x === 'number' ? Math.trunc(x) : x); } else if (o >= 148 && o <= 152) { P.pop(); P.pop(); P.push(0); }
+      else if (o >= 153 && o <= 158 || o === 198 || o === 199) P.pop(); else if (o >= 159 && o <= 166) { P.pop(); P.pop(); } else if (o === 167) { const k = i + s2(a); if (k > i) prox = k; }      // condicao: segue em frente
+      else if (o === 170 || o === 171) { P.pop(); let q = (i + 4) & ~3; const r4 = () => (q += 4, (b[q - 4] << 24 | b[q - 3] << 16 | b[q - 2] << 8 | b[q - 1])); r4(); if (o === 170) { const lo = r4(), hi = r4(); q += (hi - lo + 1) * 4; } else q += r4() * 8; prox = q; }
+      else if (o >= 172 && o <= 176) return { v: P.pop() }; else if (o === 177 || o === 191) return {};
+      else if (o === 178) { const r = c.ref(u2(a)); P.push(gancho('static', r) ?? { campo: r }); } else if (o === 179) P.pop(); else if (o === 180) { const r = c.ref(u2(a)), s = P.pop(); P.push(gancho('campo', r, null, s)); } else if (o === 181) { const v = P.pop(), s = P.pop(); gancho('poe', c.ref(u2(a)), [v], s); }
+      else if (o >= 182 && o <= 185) { const r = c.ref(u2(a)), n = args(r.d).length, A = n ? P.splice(-n) : [], s = o === 184 ? null : P.pop(), v = gancho(o === 183 && r.n === '<init>' ? 'novo' : 'chama', r, A, s); if (volta(r.d) !== 'V') P.push(v); }
+      else if (o === 186) { const r = c.ref(u2(a)), n = args(r.d).length, A = n ? P.splice(-n) : []; P.push({ lambda: (c.boot[r.b] || []).map(k => c.C[k]).filter(k => k && k.k).map(k => ({ k: k.k, ...c.ref(k.r) }))[0], A }); }
+      else if (o === 187) P.push({ novo: c.cls(u2(a)) }); else if (o === 188 || o === 189) { P.pop(); P.push({ itens: [] }); } else if (o === 190) { const x = P.pop(); P.push(x && x.itens ? x.itens.length : 0); } else if (o === 193) { P.pop(); P.push(1); } else if (o === 194 || o === 195) P.pop(); else if (o === 200) { const k = i + (b[a] << 24 | b[a + 1] << 16 | b[a + 2] << 8 | b[a + 3]); if (k > i) prox = k; } else if (o === 196) return;
+      i = prox;
+    }
+  }
+
+  function abrir(arquivos) {                   // arquivos: { 'pacote/Classe': bytes }
+    const cache = {}, classe = n => n in cache ? cache[n] : (cache[n] = arquivos[n] ? (() => { try { return ler(arquivos[n]); } catch { return null; } })() : null);
+    const familia = n => { const r = []; for (let c = classe(n), k = 0; c && k++ < 12; c = classe(c.pai)) r.push(c); return r; };
+    /* Ganchos do construtor de modelos, pelo tipo dos argumentos: funciona com nomes SRG ou oficiais */
+    const geom = (t, r, A, s) => {
+      const c = r.c || '';
+      if (t === 'novo') {
+        if (c === CAIXA + 'MeshDefinition') s.raiz = { filhos: {}, cubos: [], pose: null }; else if (c === CAIXA + 'CubeDeformation') s.inf = A.length === 3 ? A : [A[0], A[0], A[0]]; else if (c === PARTE && A[1] && A[1].mapa) s.mapa = A[1].mapa; else if (c === HUM || A.length && s && s.novo && classe(s.novo)) s.arg = A;
+        return;
+      }
+      if (t === 'campo') return s && s.novo && classe(s.novo) ? { de: s, campoModelo: r.n, tipo: r.d } : undefined;
+      if (t === 'static') { if (c === CAIXA + 'CubeDeformation') return { inf: [0, 0, 0] }; if (c === 'net/minecraft/client/model/geom/PartPose') return { pose: [0, 0, 0, 0, 0, 0] }; return; }
+      if (t !== 'chama') return;
+      if (c === CAIXA + 'MeshDefinition') return s && s.raiz;
+      if (c === CAIXA + 'PartDefinition') { if (!s || !s.filhos) return; if (A.length === 3) { const p = { filhos: {}, cubos: (A[1] && A[1].cubos || []).slice(), pose: A[2] && A[2].pose || null }, v = s.filhos[A[0]]; if (v) p.filhos = v.filhos; return s.filhos[A[0]] = p; } return s.filhos[A[0]]; }
+      if (c === CAIXA + 'CubeListBuilder') {
+        if (!s) return { cubos: [], u: 0, v: 0, esp: false }; const f = r.d;
+        if (f.startsWith('(II)')) { s.u = A[0]; s.v = A[1]; } else if (f.startsWith('(Z)')) s.esp = !!A[0]; else if (f.startsWith('()')) { if (volta(f).startsWith('L' + CAIXA)) s.esp = true; }
+        else { let k = typeof A[0] === 'string' || A[0] === null ? 1 : 0; const [x, y, z, w, h, d, ...R] = A.slice(k), cu = { x, y, z, w, h, d, u: s.u, v: s.v, esp: s.esp, inf: [0, 0, 0] }; const T = args(f).slice(k + 6); R.forEach((q, i) => { if (q && q.inf) cu.inf = q.inf; else if (T[i] === 'Z') cu.esp = !!q; }); const F = R.filter((q, i) => T[i] === 'F' || T[i] === 'I'); if (T[0] === 'L' + CAIXA + 'CubeDeformation;' && T[1] === 'I') { cu.u = R[1]; cu.v = R[2]; } else if (T.length === 2 && T[0] === 'I') { cu.u = R[0]; cu.v = R[1]; } else if (F.length === 2 && T[1] === 'F') cu.esc = F; if ([x, y, z, w, h, d].every(Number.isFinite)) s.cubos.push(cu); }
+        return s;
+      }
+      if (c === CAIXA + 'CubeDeformation') { if (!s || !s.inf) return { inf: [0, 0, 0] }; const e = A.length === 3 ? A : [A[0], A[0], A[0]]; return { inf: s.inf.map((x, i) => x + (e[i] || 0)) }; }
+      if (c === 'net/minecraft/client/model/geom/PartPose') { if (A.length === 6) return { pose: A }; if (A.length === 3) return { pose: /m_171430_|rotation/.test(r.n) ? [0, 0, 0, ...A] : [...A, 0, 0, 0] }; return; }
+      if (c === CAIXA + 'LayerDefinition' && A.length === 3 && A[0]) return { raiz: A[0].raiz, W: A[1], H: A[2] };
+      if (c === HUM && /MeshDefinition;$/.test(r.d)) { const v = () => ({ filhos: {}, cubos: [], pose: null }), R = v(); for (const n of ['head', 'hat', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg']) R.filhos[n] = v(); return { raiz: R }; }   // so os ossos: os cubos comuns entram quando o modelo nao os troca
+      if (r.n === 'bakeLayer' || r.d.endsWith(')L' + PARTE + ';') && c.endsWith('EntityModelSet')) return { assado: true };
+      if (c === PARTE && r.d.startsWith('(Ljava/lang/String;)') && s) return { filho: A[0], de: s };
+      if (c === 'java/util/Collections' || c === 'java/util/List') return { lista: true }; if (c === 'java/util/Map') { const m = {}; if (r.n === 'of') for (let i = 0; i + 1 < A.length; i += 2) if (typeof A[i] === 'string') m[A[i]] = A[i + 1]; return { mapa: m }; }
+      const k = classe(c); if (k && !s && volta(r.d).startsWith('L' + CAIXA)) { const m = k.met.find(m => m.n === r.n && m.d === r.d); if (m && fundo < 6) { fundo++; try { const x = rodar(k, m, geom, A); return x && x.v; } finally { fundo--; } } }
+    };
+    let fundo = 0; const mods = {};
+    /* camada {raiz,W,H} de uma classe de modelo e em qual peca cada campo dela mora */
+    function modelo(n) {
+      if (n in mods) return mods[n]; mods[n] = null; let cam = null; const campos = {}, F = familia(n);
+      for (const c of F) { for (const m of c.met) if (m.est && volta(m.d) === 'L' + CAIXA + 'LayerDefinition;' && !cam) { const r = rodar(c, m, geom, args(m.d).map(t => t === 'F' || t === 'I' ? 0 : t.endsWith('CubeDeformation;') ? { inf: [0, 0, 0] } : null)); if (r && r.v && r.v.raiz) cam = r.v; } if (cam) break; }
+      if (!cam) return null;
+      for (const c of F) for (const m of c.met) if (m.n === '<init>') rodar(c, m, (t, r, A, s) => {
+        if (t === 'poe' && A[0] && A[0].cam && !(r.n in campos)) campos[r.n] = A[0].cam; if (t === 'campo' && r.d === `L${PARTE};`) return campos[r.n] && { cam: campos[r.n] };
+        if (t === 'chama' && r.c === PARTE && r.d.startsWith('(Ljava/lang/String;)') && s && s.cam) return { cam: [...s.cam, A[0]] }; if (t === 'chama' && r.c === PARTE) return s;
+      }, [{}, { cam: [] }]);
+      const acha = cam2 => cam2.reduce((p, x) => p && p.filhos[x], cam.raiz);
+      return mods[n] = { cam, campos, acha, humano: F.some(c => c.pai === HUM || /HumanoidModel$|HumanoidArmorModel$/.test(c.pai || '')) };
+    }
+    const OSSOS = ['head', 'hat', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg'], CAMPO = { f_102808_: 'head', f_102809_: 'hat', f_102810_: 'body', f_102811_: 'right_arm', f_102812_: 'left_arm', f_102813_: 'right_leg', f_102814_: 'left_leg', head: 'head', hat: 'hat', body: 'body', rightArm: 'right_arm', leftArm: 'left_arm', rightLeg: 'right_leg', leftLeg: 'left_leg' };
+    /* valor de um osso (new Modelo(...).campo, ou uma peca) -> {parte, W, H} */
+    function resolve(x) { if (!x) return null; const m = (x.campoModelo && x.de) ? modelo(x.de.novo) : null; if (m) { const onde = m.campos[x.campoModelo] || (CAMPO[x.campoModelo] && [CAMPO[x.campoModelo]]), p = onde && m.acha(onde); return p && { parte: p, W: m.cam.W, H: m.cam.H }; } return null; }
+    /* itens registrados: [{id, classe}] */
+    function registros() {
+      const out = [];
+      for (const n in arquivos) {
+        if (!/item|init|regist|reg|armor|content|mod/i.test(n)) continue; const c = classe(n); if (!c || !c.boot.length) continue;
+        for (const m of c.met) { if (!m.cod || !/^(<clinit>|register\w*|init|bootstrap|load)$/i.test(m.n)) continue; rodar(c, m, (t, r, A) => { if (t !== 'chama' || typeof A[0] !== 'string' || !/^[a-z0-9_/.:]+$/.test(A[0])) return; const l = A.find(a => a && a.lambda); if (!l) return; let alvo = null; const L = l.lambda; if (L.k === 8) alvo = L.c; else { const k = classe(L.c), q = k && k.met.find(q => q.n === L.n && q.d === L.d); if (q) { const v = rodar(k, q, (t, r, A, s) => { if (t === 'novo' && s) s.args = A; }); alvo = v && v.v && v.v.novo; out.push({ id: A[0], classe: alvo, args: v && v.v && v.v.args }); return {}; } } if (alvo) out.push({ id: A[0], classe: alvo }); return {}; }); }
+      }
+      return out.filter(r => r.classe && classe(r.classe));
+    }
+    const refs = c => { const s = new Set(); for (const k of c.C) if (k && k.classe) s.add(c.C[k.classe]); return [...s]; };
+    /* {T:'ns:caminho.png', ossos:{head:[{parte,W,H}]...}} ou null */
+    function armadura(cn) {
+      const F = familia(cn); if (!F.length) return null; let T = null;
+      for (const c of F) { for (const m of c.met) if (m.n === 'getArmorTexture' && !T) { const r = rodar(c, m, () => undefined); T = r && typeof r.v === 'string' ? r.v : null; if (!T) { const S = c.C.filter(x => x && x.s).map(x => c.C[x.s]).filter(x => /\.png$/.test(x)); T = S[0] || null; } } }
+      const perto = new Set(F.map(c => c.nome)); for (const c of F) for (const r of refs(c)) if (r.startsWith(c.nome + '$') || /Extension|Renderer|Client/.test(r) && arquivos[r]) perto.add(r);
+      for (const n of perto) {
+        const c = classe(n); if (!c) continue;
+        for (const m of c.met) {
+          if (!m.cod || !/L[^;]*HumanoidModel;$/.test(m.d) && !/client\/model\/Model;$/.test(m.d)) continue; let achou = null;
+          rodar(c, m, (t, r, A, s) => { const v = geom(t, r, A, s); if (!achou && t === 'novo' && r.c === HUM && A[0] && A[0].mapa) achou = A[0].mapa; return v; });
+          if (achou) { const o = {}; for (const b in achou) { const q = resolve(achou[b]); if (q) (o[b === 'hat' ? 'head' : b] ||= []).push(q); } if (Object.keys(o).length) return { T, ossos: o }; }
+          // modelo proprio que ja e um corpo inteiro
+          for (const q of [...refs(c), ...F.flatMap(refs)]) { if (!classe(q) || !/model/i.test(q)) continue; const M = modelo(q); if (!M || !M.humano && !OSSOS.some(b => M.cam.raiz.filhos[b])) continue; const o = {}; for (const b of OSSOS) { const p = M.cam.raiz.filhos[b]; if (p) (o[b === 'hat' ? 'head' : b] ||= []).push({ parte: p, W: M.cam.W, H: M.cam.H }); } if (Object.keys(o).length) return { T, ossos: o, inteiro: true }; }
+        }
+      }
+      return null;
+    }
+    return { registros, armadura, classe, modelo, familia };
+  }
+  return { ler, abrir };
+})();
+if (typeof module !== 'undefined') module.exports = Classes;
+</script>
+<script>/* Le mods, resource packs e datapacks e monta o .fcp. Precisa de fflate e Zonas. */
+const Motor = ((fflate, Zonas, Classes) => {
+  const td = new TextDecoder(), te = new TextEncoder();
+  const LIMPO = s => s.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+  const rl = (s, ns = 'minecraft') => { s = String(s); const i = s.indexOf(':'); return i < 0 ? [ns, s] : [s.slice(0, i) || ns, s.slice(i + 1)]; };
+  const base = p => p.slice(p.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
+
+  // ---- PNG sem perder cor em pixel transparente
+  function lerPng(b) {
+    if (b[0] !== 137 || b[1] !== 80) throw Error('não é PNG');
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength); let p = 8, w, h, bits, type, inter, pal, trns; const parts = [];
+    while (p < b.length) {
+      const len = dv.getUint32(p), id = td.decode(b.subarray(p + 4, p + 8)), d = b.subarray(p + 8, p + 8 + len);
+      if (id === 'IHDR') { w = dv.getUint32(p + 8); h = dv.getUint32(p + 12); bits = d[8]; type = d[9]; inter = d[12]; }
+      else if (id === 'PLTE') pal = d; else if (id === 'tRNS') trns = d; else if (id === 'IDAT') parts.push(d); else if (id === 'IEND') break;
+      p += 12 + len;
+    }
+    if (w * h > 4096 * 4096) throw Error('imagem grande demais');
+    let z = new Uint8Array(parts.reduce((a, c) => a + c.length, 0)), o = 0; for (const c of parts) { z.set(c, o); o += c.length; }
+    const raw = fflate.unzlibSync(z), ch = [1, 0, 3, 1, 2, 0, 4][type], bpp = Math.max(1, ch * bits >> 3), out = new Uint8Array(w * h * 4); let r = 0;
+    const pass = (pw, ph, put) => {
+      if (!pw || !ph) return; const line = Math.ceil(pw * ch * bits / 8); let prev = new Uint8Array(line);
+      for (let y = 0; y < ph; y++) {
+        const f = raw[r++], cur = raw.slice(r, r + line); r += line;
+        for (let i = 0; i < line; i++) {
+          const A = i >= bpp ? cur[i - bpp] : 0, B = prev[i], c = i >= bpp ? prev[i - bpp] : 0; let v = 0;
+          if (f === 1) v = A; else if (f === 2) v = B; else if (f === 3) v = A + B >> 1; else if (f === 4) { const q = A + B - c, x = Math.abs(q - A), yy = Math.abs(q - B), zz = Math.abs(q - c); v = x <= yy && x <= zz ? A : yy <= zz ? B : c; }
+          cur[i] += v;
+        }
+        const s = k => bits === 8 ? cur[k] : bits === 16 ? cur[k * 2] : (cur[k * bits >> 3] >> 8 - bits - (k * bits & 7)) & (1 << bits) - 1, sc = bits < 8 ? 255 / ((1 << bits) - 1) : 1;
+        for (let x = 0; x < pw; x++) {
+          let R, G, B, a = 255; const k = x * ch;
+          if (type === 3) { const i = s(k); R = pal[i * 3]; G = pal[i * 3 + 1]; B = pal[i * 3 + 2]; if (trns && i < trns.length) a = trns[i]; }
+          else if (type === 0 || type === 4) { R = G = B = s(k) * sc; if (type === 4) a = s(k + 1); else if (trns && s(k) === trns[1]) a = 0; }
+          else { R = s(k); G = s(k + 1); B = s(k + 2); if (type === 6) a = s(k + 3); else if (trns && R === trns[1] && G === trns[3] && B === trns[5]) a = 0; }
+          const i = put(x, y) * 4; out[i] = R; out[i + 1] = G; out[i + 2] = B; out[i + 3] = a;
+        }
+        prev = cur;
+      }
+    };
+    if (!inter) pass(w, h, (x, y) => y * w + x);
+    else for (const [x0, y0, dx, dy] of [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]]) pass(Math.ceil((w - x0) / dx), Math.ceil((h - y0) / dy), (x, y) => (y0 + y * dy) * w + x0 + x * dx);
+    return { w, h, px: out };
+  }
+  const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+  function gravarPng(w, h, cinza) {           // 8 bits, tons de cinza: basta para as zonas
+    const raw = new Uint8Array((w + 1) * h); for (let y = 0; y < h; y++) raw.set(cinza.subarray(y * w, y * w + w), y * (w + 1) + 1);
+    const chunk = (id, d) => { const o = new Uint8Array(12 + d.length), v = new DataView(o.buffer); v.setUint32(0, d.length); o.set(te.encode(id), 4); o.set(d, 8); let c = -1; for (let i = 4; i < 8 + d.length; i++) c = CRC[(c ^ o[i]) & 255] ^ c >>> 8; v.setUint32(8 + d.length, ~c >>> 0); return o; };
+    const ih = new Uint8Array(13), v = new DataView(ih.buffer); v.setUint32(0, w); v.setUint32(4, h); ih[8] = 8;
+    const all = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', fflate.zlibSync(raw)), chunk('IEND', new Uint8Array(0))];
+    const out = new Uint8Array(all.reduce((a, c) => a + c.length, 0)); let o = 0; for (const c of all) { out.set(c, o); o += c.length; } return out;
+  }
+
+  // ---- arquivos
+  const QUERO = /^(assets\/[^/]+\/((models|items|textures|item_skins|geo|geckolib|optifine|mcpatcher|citresewn|citresewn-defaults|lang|equipment)\/|animmodels\/(?!animations))|data\/|META-INF\/mods\.toml|fabric\.mod\.json|pack\.mcmeta)/;
+  const TIPO = /\.(json|png|mcmeta|obj|mtl|properties|toml|jem|jpm|mcfunction)$/i;
+  const CLASSE = /^(?!META-INF|org\/|kotlin|javax?\/|com\/(google|sun)\/).*(armor|model|item|init|regist|content|client|helmet|chestplate).*\.class$/i;   // so para armaduras escritas em codigo
+  function abrir(bytes, nome, vfs, dentro = 0) {
+    const jars = [];
+    let raiz = null;
+    const files = fflate.unzipSync(bytes, { filter: f => {
+      if (/^META-INF\/jarjar\/.*\.jar$/.test(f.name)) return dentro < 3;
+      // resource pack zipado com uma pasta em volta
+      if (raiz === null) { const m = /^(.*?)(assets|data)\//.exec(f.name); if (m) raiz = m[1]; }
+      const n = raiz && f.name.startsWith(raiz) ? f.name.slice(raiz.length) : f.name;
+      return QUERO.test(n) && TIPO.test(n) && f.originalSize < 40e6 || CLASSE.test(n) && f.originalSize < 400e3;
+    } });
+    for (const n in files) {
+      if (n.endsWith('.jar')) { jars.push(files[n]); continue; } if (n.endsWith('.class')) { v_classes(vfs)[n.slice(0, -6)] ??= files[n]; vfs.deClasse[n.slice(0, -6)] ??= nome; continue; }
+      const k = raiz && n.startsWith(raiz) ? n.slice(raiz.length) : n;
+      if (!(k in vfs.files)) { vfs.files[k] = files[n]; vfs.de[k] = nome; }
+    }
+    for (const j of jars) try { abrir(j, nome, vfs, dentro + 1); } catch (e) { vfs.avisos.push(['a_embutido', nome]); }
+    return vfs;
+  }
+  const v_classes = v => v.classes ||= (v.deClasse = {}, {});
+  const novo = () => ({ files: {}, de: {}, avisos: [], json: {}, png: {} });
+  function texto(v, p) { const b = v.files[p]; return b ? td.decode(b).replace(/^\uFEFF/, '') : null; }
+  function json(v, p) {
+    if (p in v.json) return v.json[p]; const t = texto(v, p); let r = null;
+    if (t !== null) try { r = JSON.parse(t); } catch { try { r = JSON.parse(t.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, s) => s || '').replace(/,(\s*[}\]])/g, '$1')); } catch { v.avisos.push(['a_json', p]); } }
+    return v.json[p] = r;
+  }
+  function png(v, p) { if (p in v.png) return v.png[p]; let r = null; if (v.files[p]) try { r = lerPng(v.files[p]); const m = json(v, p + '.mcmeta'); r.fw = r.w; r.fh = r.h; if (m && m.animation) { const a = m.animation; r.fw = a.width || Math.min(r.w, r.h); r.fh = a.height || (a.width ? r.h : Math.min(r.w, r.h)); } } catch (e) { v.avisos.push(['a_png', p]); } return v.png[p] = r; }
+  const texPath = (s, ns) => { if (s[0] === '@') return s.slice(1); const [n, p] = rl(s, ns); return `assets/${n}/textures/${p}${p.endsWith('.png') ? '' : '.png'}`; };
+  const modelPath = (s, ns) => { const [n, p] = rl(s, ns); return `assets/${n}/models/${p.replace(/^models\//, '')}${/\.(json|obj)$/.test(p) ? '' : '.json'}`; };
+
+  // ---- modelos de item
+  const HAND = { thirdperson_righthand: { rotation: [0, -90, 55], translation: [0, 4, 0.5], scale: [0.85, 0.85, 0.85] }, thirdperson_lefthand: { rotation: [0, 90, -55], translation: [0, 4, 0.5], scale: [0.85, 0.85, 0.85] }, firstperson_righthand: { rotation: [0, -90, 25], translation: [1.13, 3.2, 1.13], scale: [0.68, 0.68, 0.68] }, firstperson_lefthand: { rotation: [0, 90, -25], translation: [1.13, 3.2, 1.13], scale: [0.68, 0.68, 0.68] } };
+  const FLAT = { thirdperson_righthand: { rotation: [0, 0, 0], translation: [0, 3, 1], scale: [0.55, 0.55, 0.55] } };
+  function resolver(v, j, fundo = 0) {        // junta os pais; vanilla = nome do pai do jogo que não está nos arquivos
+    if (!j || fundo > 12) return j; let up = null, vanilla = null;
+    if (j.parent) { const p = modelPath(j.parent), pj = json(v, p); if (pj) up = resolver(v, pj, fundo + 1); else vanilla = rl(j.parent).join(':'); }
+    const o = { ...(up || {}), ...j, textures: { ...(up && up.textures), ...j.textures }, display: { ...(up && up.display), ...j.display } };
+    o.vanilla = up ? up.vanilla : vanilla; delete o.parent; delete o.overrides; if (j.loader && up) delete o.elements;
+    return o;
+  }
+  const mul = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]); return r; };
+  const app = (m, x, y, z) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z];
+  const rot = (e, g) => { const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return e === 'x' ? [1, 0, 0, 0, c, -s, 0, s, c] : e === 'y' ? [c, 0, s, 0, 1, 0, -s, 0, c] : [c, -s, 0, s, c, 0, 0, 0, 1]; };
+  const xyz = r => mul(mul(rot('x', r[0] || 0), rot('y', r[1] || 0)), rot('z', r[2] || 0));
+  function naMao(faces, d) {                  // posição da mão no zero, como Paint.inHand
+    d = d || {}; const R = xyz(d.rotation || [0, 0, 0]), S = d.scale || [1, 1, 1], T = (d.translation || [0, 0, 0]).map(t => t / 16);
+    return faces.map(f => { const o = f.slice(0, 20); for (let i = 0; i < 4; i++) { const p = app(R, (f[i * 5] - 0.5) * S[0], (f[i * 5 + 1] - 0.5) * S[1], (f[i * 5 + 2] - 0.5) * S[2]); for (let a = 0; a < 3; a++) o[i * 5 + a] = p[a] + T[a]; } return o; });
+  }
+  const tex = (t, k, n = 0) => { let s = k; while (typeof s === 'string' && s[0] === '#' && n++ < 12) s = t[s.slice(1)]; if (s && typeof s === 'object') s = s.sprite; return typeof s === 'string' && s[0] !== '#' ? s : null; };
+  function cubos(m) {                         // elements -> [textura, face]
+    const out = [];
+    for (const e of m.elements || []) {
+      const [x0, y0, z0] = e.from.map(a => a / 16), [x1, y1, z1] = e.to.map(a => a / 16), r = e.rotation; let M = null, o, sc = [1, 1, 1];
+      if (r) { o = (r.origin || [8, 8, 8]).map(a => a / 16); M = r.axis ? rot(r.axis, r.angle || 0) : xyz([r.x || 0, r.y || 0, r.z || 0]); if (r.rescale && r.axis) { const k = 1 / Math.cos((r.angle || 0) * Math.PI / 180); sc = ['x', 'y', 'z'].map(a => a === r.axis ? 1 : k); } }
+      const L = { down: [[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], up: [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], north: [[x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0]], south: [[x0, y1, z1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1]], west: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], east: [[x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0]] };
+      const U = { down: [e.from[0], 16 - e.to[2], e.to[0], 16 - e.from[2]], up: [e.from[0], e.from[2], e.to[0], e.to[2]], north: [16 - e.to[0], 16 - e.to[1], 16 - e.from[0], 16 - e.from[1]], south: [e.from[0], 16 - e.to[1], e.to[0], 16 - e.from[1]], west: [e.from[2], 16 - e.to[1], e.to[2], 16 - e.from[1]], east: [16 - e.to[2], 16 - e.to[1], 16 - e.from[2], 16 - e.from[1]] };
+      for (const k in e.faces || {}) {
+        if (!L[k]) continue; const F = e.faces[k], t = tex(m.textures, F.texture); if (!t) continue; const u = (F.uv || U[k]).map(a => a / 16), uv = [[u[0], u[1]], [u[0], u[3]], [u[2], u[3]], [u[2], u[1]]], q = (F.rotation || 0) / 90, f = [];
+        L[k].forEach((p, i) => { if (M) { const g = app(M, ...p.map((a, n) => (a - o[n]))); p = g.map((a, n) => a * sc[n] + o[n]); } f.push(...p, ...uv[(i + q) % 4]); }); out.push([t, f]);
+      }
+    }
+    return out;
+  }
+  function obj(v, m, ns) {
+    const p = modelPath(m.model, ns), s = texto(v, p); if (s === null) return []; const dir = p.slice(0, p.lastIndexOf('/') + 1), P = [], T = [], out = [], mt = {}; let cur = null;
+    const flip = m.flip_v === true /* o Forge 1.20.1 ignora o nome antigo, flip-v */, conta = { mtl: m.mtl_override && modelPath(m.mtl_override, ns) };
+    for (const raw of s.split('\n')) {
+      const a = raw.trim().split(/\s+/);
+      if (a[0] === 'v') P.push([+a[1], +a[2], +a[3]]); else if (a[0] === 'vt') T.push([+a[1], flip ? 1 - a[2] : +a[2]]);
+      else if (a[0] === 'mtllib') { const n = a.slice(1).join(' '), q = conta.mtl || (n.includes(':') ? modelPath(n) : dir + n); let k = null; for (const l of (texto(v, q) || '').split('\n')) { const c = l.trim().split(/\s+/); if (c[0] === 'newmtl') k = c.slice(1).join(' '); else if (c[0] === 'map_Kd') mt[k] = c.slice(1).join(' '); } }
+      else if (a[0] === 'usemtl') cur = tex(m.textures || {}, mt[a.slice(1).join(' ')]);
+      else if (a[0] === 'f' && cur) {
+        const c = a.slice(1).map(k => { const [i, t] = k.split('/').map(Number), q = P[i < 0 ? P.length + i : i - 1], u = T[t < 0 ? T.length + t : t - 1] || [0, 0]; return [...q, ...u]; });
+        for (let i = 1; i + 1 < c.length; i += 2) out.push([cur, [...c[0], ...c[i], ...c[i + 1], ...(c[i + 2] || c[i + 1])]]);
+      }
+    }
+    return out;
+  }
+  function plano(v, m) {                      // o que o jogo faz com item/generated: frente, costas e bordas
+    const out = [];
+    for (let n = 0; n < 5; n++) {
+      const t = tex(m.textures, '#layer' + n); if (!t) break; const im = png(v, texPath(t)); if (!im) continue; const w = im.fw, h = im.fh, a = (x, y) => x >= 0 && y >= 0 && x < w && y < h && im.px[(y * im.w + x) * 4 + 3] > 0, z0 = 7.5 / 16, z1 = 8.5 / 16;
+      out.push([t, [0, 1, z1, 0, 0, 0, 0, z1, 0, 1, 1, 0, z1, 1, 1, 1, 1, z1, 1, 0]], [t, [1, 1, z0, 1, 0, 1, 0, z0, 1, 1, 0, 0, z0, 0, 1, 0, 1, z0, 0, 0]]);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!a(x, y)) continue; const X0 = x / w, X1 = (x + 1) / w, Y0 = 1 - (y + 1) / h, Y1 = 1 - y / h, u = X0 + 0.01 / w, U = X1 - 0.01 / w, q = y / h + 0.01 / h, Q = (y + 1) / h - 0.01 / h;
+        if (!a(x - 1, y)) out.push([t, [X0, Y1, z0, u, q, X0, Y0, z0, u, Q, X0, Y0, z1, U, Q, X0, Y1, z1, U, q]]); if (!a(x + 1, y)) out.push([t, [X1, Y1, z1, u, q, X1, Y0, z1, u, Q, X1, Y0, z0, U, Q, X1, Y1, z0, U, q]]);
+        if (!a(x, y - 1)) out.push([t, [X0, Y1, z0, u, q, X0, Y1, z1, u, Q, X1, Y1, z1, U, Q, X1, Y1, z0, U, q]]); if (!a(x, y + 1)) out.push([t, [X0, Y0, z1, u, q, X0, Y0, z0, u, Q, X1, Y0, z0, U, Q, X1, Y0, z1, U, q]]);
+      }
+    }
+    return out;
+  }
+  const PLANO = /item\/(generated|handheld|handheld_rod|template_\w+)$|builtin\/generated$/;
+  /* {faces:[[tex,face]], display, d3} ou null */
+  function geometria(v, j, ns, fundo = 0) {
+    const m = resolver(v, j); if (!m || fundo > 6) return null; const L = m.loader ? rl(m.loader).join(':') : '';
+    if (/obj$/.test(L) || typeof m.model === 'string' && /\.obj$/.test(m.model)) return { faces: obj(v, m, ns), display: m.display, d3: true };
+    if (/separate[_-]transforms$|separate-perspective$/.test(L)) {
+      const g = [m.perspectives && m.perspectives.thirdperson_righthand, m.base].filter(Boolean).map(b => geometria(v, b, ns, fundo + 1)).filter(g => g && g.faces.length); const r = g.find(a => a.d3) || g[0]; if (r) r.display = { ...m.display, ...r.display }; return r || null;
+    }
+    if (/composite$/.test(L)) { const g = Object.values(m.children || m.parts || {}).map(c => geometria(v, { ...c, textures: { ...m.textures, ...c.textures } }, ns, fundo + 1)).filter(Boolean); return g.length ? { faces: g.flatMap(a => a.faces), display: Object.keys(m.display).length ? m.display : g[0].display, d3: g.some(a => a.d3) } : null; }
+    if (m.elements) return { faces: cubos(m), display: m.display, d3: true };
+    if (m.textures.layer0 && (!m.vanilla || PLANO.test(m.vanilla))) return { faces: plano(v, m), display: { ...(/handheld/.test(m.vanilla || '') ? HAND : FLAT), ...m.display }, d3: false };
+    return null;
+  }
+
+  // ---- malhas do Epic Fight
+  function malha(j) {
+    const V = j.vertices, P = V.positions.array, U = V.uvs.array, out = [], ossos = []; let own = null;
+    if (V.vcounts && V.vindices && V.weights) { own = []; let at = 0; V.vcounts.array.forEach((c, i) => { let b = -1; for (let k = 0; k < c; k++, at++) { const w = V.weights.array[V.vindices.array[at * 2 + 1]]; if (w > b) { b = w; own[i] = V.vindices.array[at * 2]; } } }); }
+    for (const k in V.parts) { const A = V.parts[k].array; for (let t = 0; t + 8 < A.length; t += 9) { const f = []; for (let c = 0; c < 3; c++) { const p = A[t + c * 3] * 3, u = A[t + c * 3 + 1] * 2; f.push(P[p], P[p + 1], P[p + 2], U[u], U[u + 1]); } f.push(...f.slice(10, 15)); out.push(f); ossos.push(own ? own[A[t]] : 0); } }
+    return { faces: out, ossos };
+  }
+  const MAO = [0.36, 0, 0.8], ESQ = [-0.36, 0, 0.8];
+  function pedacos(faces, ossos) {              // preso no corpo e nao nos bracos = bainha nas costas
+    const R = [], L = [], C = [], mao = ossos && ossos.some(j => j >= 10); faces.forEach((f, i) => (mao && ossos[i] < 10 ? C : f[0] + f[5] + f[10] >= 0 ? R : L).push(f)); const o = maos(R, L); if (C.length) o.push({ faces: C, fixed: 2, hand: ESQ }); return o;
+  }
+  function maos(R, L) {
+    if (!R.length) return [{ faces: L, fixed: -1, hand: ESQ }]; const o = [{ faces: R, fixed: -1, hand: MAO }]; if (!L.length) return o;
+    const a = Zonas.bounds(R), b = Zonas.bounds(L); let par = true; for (const k of [1, 2]) for (const s of [0, 1]) if (Math.abs(a[s][k] - b[s][k]) >= 0.1) par = false;
+    o.push({ faces: L, fixed: par ? -1 : 2, hand: ESQ }); return o;
+  }
+
+  // ---- GeckoLib / Bedrock
+  function geo(j) {
+    const g = (j['minecraft:geometry'] || [])[0]; if (!g) return null; const W = g.description.texture_width || 64, H = g.description.texture_height || 64, by = {}, out = {}; for (const b of g.bones || []) by[b.name] = b;
+    const tr = (p, o, r) => { if (!r) return p; const M = mul(mul(rot('z', r[2]), rot('y', -r[1])), rot('x', -r[0])), q = app(M, p[0] - o[0], p[1] - o[1], p[2] - o[2]); return [q[0] + o[0], q[1] + o[1], q[2] + o[2]]; };
+    for (const b of g.bones || []) {
+      const F = out[b.name] = [];
+      for (const c of b.cubes || []) {
+        const i = c.inflate ?? b.inflate ?? 0, [sx, sy, sz] = c.size, x0 = -(c.origin[0] + sx) - i, y0 = c.origin[1] - i, z0 = c.origin[2] - i, x1 = x0 + sx + 2 * i, y1 = y0 + sy + 2 * i, z1 = z0 + sz + 2 * i, mir = c.mirror ?? b.mirror;
+        const Q = { north: [[x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0]], south: [[x0, y1, z1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1]], west: [[x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0]], east: [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], up: [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]].map(p => p), down: [[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]] };
+        let R = {}; if (Array.isArray(c.uv)) { const [u, w] = c.uv, X = Math.floor(sx), Y = Math.floor(sy), Z = Math.floor(sz); R = { east: [u, w + Z, Z, Y], north: [u + Z, w + Z, X, Y], west: [u + Z + X, w + Z, Z, Y], south: [u + Z + X + Z, w + Z, X, Y], up: [u + Z, w, X, Z], down: [u + Z + X, w + Z, X, -Z] }; if (mir) { for (const k in R) { R[k][0] += R[k][2]; R[k][2] *= -1; } [R.east, R.west] = [R.west, R.east]; } }
+        else for (const k in c.uv || {}) if (Q[k]) R[k] = [...c.uv[k].uv, ...c.uv[k].uv_size];
+        for (const k in R) {
+          const [u, w, a, h] = R[k]; if (!Q[k]) continue; const uv = [[u + a, w], [u + a, w + h], [u, w + h], [u, w]]; if (k === 'north' || k === 'east' || k === 'west') uv.splice(0, 4, [u, w], [u, w + h], [u + a, w + h], [u + a, w]); if (k === 'south') uv.splice(0, 4, [u, w], [u, w + h], [u + a, w + h], [u + a, w]);
+          const f = []; Q[k].forEach((p, n) => { const pv = c.pivot || b.pivot || [0, 0, 0]; p = tr(p, [-pv[0], pv[1], pv[2]], c.rotation); for (let q = b, z = 0; q && z++ < 30; q = by[q.parent]) { const o = q.pivot || [0, 0, 0]; p = tr(p, [-o[0], o[1], o[2]], q.rotation); } f.push(...p, uv[n][0] / W, uv[n][1] / H); }); F.push(f);
+        }
+      }
+    }
+    return { ossos: out, by, nomes: Object.keys(by), id: g.description.identifier || '' };
+  }
+
+  // ---- armaduras: pixels, y para baixo, a partir do osso, com a normal no fim
+  const PIVO = { left_arm: [5, 2], right_arm: [-5, 2], left_leg: [1.9, 12], right_leg: [-1.9, 12] };
+  const normal = f => { const a = [f[5] - f[0], f[6] - f[1], f[7] - f[2]], b = [f[10] - f[0], f[11] - f[1], f[12] - f[2]], n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1; return [...f.slice(0, 20), n[0] / l, n[1] / l, n[2] / l]; };
+  function caixa(u, v, x, y, z, w, h, d, inf, mir, W = 64, H = 32) {
+    const [ix, iy, iz] = Array.isArray(inf) ? inf : [inf, inf, inf]; let x0 = x - ix, x1 = x + w + ix; const y0 = y - iy, y1 = y + h + iy, z0 = z - iz, z1 = z + d + iz; if (mir) [x0, x1] = [x1, x0];
+    const A = [x0, y0, z0], B = [x1, y0, z0], C = [x1, y1, z0], D = [x0, y1, z0], a = [x0, y0, z1], b = [x1, y0, z1], c = [x1, y1, z1], e = [x0, y1, z1], q = (p, u0, v0, u1, v1) => { const f = []; [[u1, v0], [u0, v0], [u0, v1], [u1, v1]].forEach((t, i) => f.push(...p[i], t[0] / W, t[1] / H)); return normal(f); };
+    return [q([b, a, A, B], u + d, v, u + d + w, v + d), q([C, D, e, c], u + d + w, v + d, u + d + w + w, v), q([A, a, e, D], u, v + d, u + d, v + d + h), q([B, A, D, C], u + d, v + d, u + d + w, v + d + h), q([b, B, C, c], u + d + w, v + d, u + d + w + d, v + d + h), q([a, b, c, e], u + d + w + d, v + d, u + d + w + d + w, v + d + h)];
+  }
+  /* cubos de um modelo do codigo; a pose da peca principal quem decide e o jogo */
+  function pecas({ parte, W, H }) {
+    const out = [], desce = (p, P) => { for (const c of p.cubos) for (const f of caixa(c.u, c.v, c.x, c.y, c.z, c.w, c.h, c.d, c.inf, c.esp, W * (c.esc ? c.esc[0] : 1), H * (c.esc ? c.esc[1] : 1))) { if (!P.length) { out.push(f); continue; } const g = f.slice(0, 20); for (let i = 0; i < 4; i++) { let q = g.slice(i * 5, i * 5 + 3); for (const [M, t] of P) q = app(M, ...q).map((a, k) => a + t[k]); g.splice(i * 5, 3, ...q); } out.push(normal(g)); }
+      for (const k in p.filhos) { const F = p.filhos[k], o = F.pose || [0, 0, 0, 0, 0, 0], G = 180 / Math.PI; desce(F, [[mul(mul(rot('z', o[5] * G), rot('y', o[4] * G)), rot('x', o[3] * G)), o.slice(0, 3)], ...P]); } };
+    desce(parte, []); return out;
+  }
+  const COBRE = { head: ['head'], chest: ['body', 'right_arm', 'left_arm'], legs: ['body', 'right_leg', 'left_leg'], feet: ['right_leg', 'left_leg'] };
+  function corpo(slot) {
+    const leg = i => ({ right_leg: caixa(0, 16, -2, 0, -2, 4, 12, 4, i), left_leg: caixa(0, 16, -2, 0, -2, 4, 12, 4, i, 1) });
+    return slot === 'head' ? { head: [...caixa(0, 0, -4, -8, -4, 8, 8, 8, 1), ...caixa(32, 0, -4, -8, -4, 8, 8, 8, 1.5)] } : slot === 'chest' ? { body: caixa(16, 16, -4, 0, -2, 8, 12, 4, 1.01), right_arm: caixa(40, 16, -3, -2, -2, 4, 12, 4, 1), left_arm: caixa(40, 16, -1, -2, -2, 4, 12, 4, 1, 1) } : slot === 'legs' ? { body: caixa(16, 16, -4, 0, -2, 8, 12, 4, 0.51), ...leg(0.4) } : leg(0.9);
+  }
+  function ossoEF(j, slot, x) {
+    const b = j === 9 ? 'head' : j >= 15 ? 'left_arm' : j >= 10 ? 'right_arm' : j >= 7 || j === 0 ? 'body' : j >= 4 ? 'left_leg' : 'right_leg';
+    return slot === 'head' ? 'head' : slot === 'chest' ? (b.endsWith('_arm') ? b : 'body') : slot === 'legs' ? (b.endsWith('_leg') ? b : 'body') : b.endsWith('_leg') ? b : x >= 0 ? 'right_leg' : 'left_leg';
+  }
+  function armaduraEF(m, slot) {
+    const o = {}; m.faces.forEach((f, i) => { const b = ossoEF(m.ossos[i], slot, f[0] + f[5] + f[10]), [px, py] = PIVO[b] || [0, 0], g = f.slice(); for (let k = 0; k < 4; k++) { g[k * 5] = -16 * f[k * 5] - px; g[k * 5 + 1] = 24 - 16 * f[k * 5 + 2] - py; g[k * 5 + 2] = -16 * f[k * 5 + 1]; } (o[b] ||= []).push(normal(g)); }); return o;
+  }
+  const GECKO = [[/^(armor)?_?head|helmet|^hat$/i, 'head', ['head']], [/^(armor)?_?right_?arm/i, 'right_arm', ['chest']], [/^(armor)?_?left_?arm/i, 'left_arm', ['chest']], [/^(armor)?_?body|chest|torso/i, 'body', ['chest', 'legs']], [/^(armor)?_?right_?boot|right_?foot/i, 'right_leg', ['feet']], [/^(armor)?_?left_?boot|left_?foot/i, 'left_leg', ['feet']], [/^(armor)?_?right_?leg/i, 'right_leg', ['legs']], [/^(armor)?_?left_?leg/i, 'left_leg', ['legs']], [/waist|belt|legging/i, 'body', ['legs']]];
+  function armaduraGeo(g) {
+    const slots = {}; for (const n of g.nomes) { let hit = null; for (let q = g.by[n], z = 0; q && !hit && z++ < 30; q = g.by[q.parent]) hit = GECKO.find(r => r[0].test(q.name) && /armor|boot|helmet|leg|arm|head|body|chest|torso|waist/i.test(q.name)); if (!hit || !g.ossos[n].length) continue; const slot = hit[1] === 'body' && hit[2].length > 1 ? 'chest' : hit[2][0], [px, py] = PIVO[hit[1]] || [0, 0]; for (const f of g.ossos[n]) { const o = f.slice(); for (let k = 0; k < 4; k++) { o[k * 5] = f[k * 5] - px; o[k * 5 + 1] = 24 - f[k * 5 + 1] - py; } (((slots[slot] ||= {})[hit[1]]) ||= []).push(normal(o)); } }
+    return slots;
+  }
+  /* faces do corpo inteiro, em pe, para dividir e mostrar */
+  const montar = ossos => Object.entries(ossos).flatMap(([b, F]) => { const [px, py] = PIVO[b] || [0, 0]; return F.map(f => { const o = f.slice(0, 20); for (let k = 0; k < 4; k++) { o[k * 5] += px; o[k * 5 + 1] = -(o[k * 5 + 1] + py); } return o; }); });
+
+  // ---- procurar tudo
+  const ARMA = [[/shield|escudo/, 'Escudo'], [/sheath|bainha|scabbard|saya/, 'Bainha'], [/scythe|sickle|reaper|foice/, 'Foice'], [/spear|lanca|lance|halberd|glaive|pike|trident|naginata|javelin/, 'Lança'], [/dagger|adaga|knife|kunai|sai\b/, 'Adaga'], [/hammer|martelo|mace|maul|club/, 'Martelo'], [/(^|_)(axe|greataxe|battleaxe|waraxe)|axe$|machado/, 'Machado'], [/bow|(^|_)arco(_|$)|gun|rifle|pistol|cannon/, 'Arco'], [/staff|cajado|wand|scepter|rod$/, 'Cajado'], [/sword|espada|katana|gatana|nodachi|tachi|blade|saber|sabre|rapier|claymore|gladius|cutlass|yamato|scimitar|murasama|excalibur/, 'Espada'], [/claw|gauntlet|fist|whip|chakram|weapon/, 'Arma']];
+  const NAO = /spawn_egg|_egg$|bucket|ingot|nugget|_handle$|pattern|template|fragment|shard|helmet|chestplate|leggings|boots|pickaxe|shovel|_hoe$|\bbowl|book|scroll|music|disc|rack|block|bow_?tie|elbow|rainbow|empty_slot|elytra|slash|charging|projectile|_effect|_aura|particle/;
+  const tipo = n => { n = n.replace(/pickaxe/, ''); const a = ARMA.find(r => r[0].test(n)); return a ? a[1] : null; };
+  const SLOTS = { head: /helmet|head|hat|hood|mask|crown/, chest: /chest|robe|tunic|coat|plate$/, legs: /legg|legs|pants|trouser/, feet: /boot|feet|shoe/ }, SLOTPT = { head: 'Capacete', chest: 'Peitoral', legs: 'Calça', feet: 'Bota' }, JOGO = ['pt_br', 'en_us', 'es_es', 'zh_cn'], PECA = { head: ['Capacete', 'Helmet', 'Casco', '头盔'], chest: ['Peitoral', 'Chestplate', 'Peto', '胸甲'], legs: ['Calça', 'Leggings', 'Pantalón', '护腿'], feet: ['Botas', 'Boots', 'Botas', '靴子'] }, BAINHA = [' (bainha)', ' (sheath)', ' (vaina)', '（刀鞘）'], SUF = { head: 'helmet', chest: 'chestplate', legs: 'leggings', feet: 'boots' };
+  const limpo = s => String(s ?? '').replace(/§./g, '').trim();
+  /* nome no idioma pedido; sem ele, em ingles, em qualquer um, ou o proprio id arrumado */
+  const nomeDe = (it, c) => it.nomes[c] || it.nomes.en_us || Object.values(it.nomes)[0] || it.semNome;
+  function titular(itens, c) { const ord = i => i.slot ? 1 : 0; for (const i of itens) i.titulo = nomeDe(i, c); return itens.sort((a, b) => ord(a) - ord(b) || a.pack.localeCompare(b.pack) || a.titulo.localeCompare(b.titulo)); }
+  const bonito = s => s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+  function procurar(v, idioma = 'en_us') {
+    const itens = [], usados = new Set(), P = Object.keys(v.files), nomeNs = {}, lang = {}, tags = new Set(), blocos = new Set();
+    for (const p of P) {
+      let m; if (m = /^assets\/([^/]+)\/lang\/(pt_br|en_us|es_es|es_mx|zh_cn)\.json$/.exec(p)) { const L = lang[m[1]] ||= {}, c = m[2] === 'es_mx' ? 'es_es' : m[2]; L[c] = m[2] === 'es_mx' ? { ...json(v, p), ...L[c] } : { ...L[c], ...json(v, p) }; }
+      else if (/^data\/[^/]+\/tags\/items?\/.*(sword|axe|weapon|tool|spear|katana|melee|shield)/.test(p) && !/pickaxe/.test(p)) for (const x of (json(v, p) || {}).values || []) tags.add(rl(x.id || x).join(':'));
+      else if (m = /^data\/([^/]+)\/(?:capabilities\/weapons|weapon_attributes)\/(.+)\.json$/.exec(p)) tags.add(m[1] + ':' + m[2]);
+      else if (/^META-INF\/mods\.toml$/.test(p)) { const t = texto(v, p); for (const b of t.split(/\[\[mods\]\]/).slice(1)) { const i = /modId\s*=\s*"([^"]+)"/.exec(b), n = /displayName\s*=\s*"([^"]+)"/.exec(b); if (i && n) nomeNs[i[1]] = n[1]; } }
+      else if (m = /^assets\/([^/]+)\/models\/block\/(.+)\.json$/.exec(p)) blocos.add(m[1] + ':' + m[2]);
+    }
+    // datapacks: nome de cada custom_model_data
+    const nomesCmd = {};
+    for (const p of P) if (/^data\/.*\.(json|mcfunction)$/.test(p)) { const t = texto(v, p); if (!/CustomModelData|custom_model_data/.test(t)) continue; for (const m of t.matchAll(/(?:CustomModelData|custom_model_data)\\*"?\s*[:=]\s*"?(\d+)/g)) { const w = t.slice(Math.max(0, m.index - 700), m.index + 700), n = /\\*"text\\*"\s*:\s*\\*"([^"\\]{2,60})/.exec(w); if (n) nomesCmd[m[1]] ||= n[1]; } }
+    // nome em cada idioma que o mod tiver
+    const titulo = (ns, n) => { const k = n.replace(/\//g, '.'), nomes = {}; for (const c of JOGO) { const L = (lang[ns] || {})[c]; if (!L) continue; const x = [`item.${ns}.${k}`, `item.${ns}.${base(n)}`, `block.${ns}.${k}`].map(q => L[q]).find(q => typeof q === 'string' && limpo(q)); if (x) nomes[c] = limpo(x); } return { nomes, b: bonito(base(n)) }; };
+    const pack = (ns, p) => nomeNs[ns] || (ns === 'minecraft' || ns === 'cit' ? (v.de[p] || '').replace(/\.(zip|jar)$/i, '') : bonito(ns));
+    const add = o => { o.ligado ??= true; const t = o.titulo; o.nomes = t && t.nomes || {}; o.semNome = t && t.nomes ? t.b : limpo(t) || bonito(o.nome); itens.push(o); };
+    const chave = (ns, n) => ns + ':' + n;
+
+    // 1. Epic Fight
+    for (const p of P) {
+      const m = /^assets\/([^/]+)\/item_skins\/(.+)\.json$/.exec(p); if (!m) continue; const s = json(v, p); if (!s) continue; let b = null; const ms = Object.entries(s).filter(([k, x]) => typeof x === 'string' && /^(mesh(\d*_main)?|(?!.*off)\w+_mesh)$/.test(k));
+      for (const [k, x] of ms) { const G = /(?<!un)sheath|torso|_jc/; if (!b || !G.test(x) && G.test(b[1])) b = [k, x]; } if (!b) continue;
+      const mp = f => { const [n, q] = rl(f); return `assets/${n}/animmodels/${q}.json`; }, pre = /^mesh\d+_/.test(b[0]) ? b[0].slice(0, b[0].indexOf('_') + 1) : '', tp = x => x && (([n, q]) => `assets/${n}/${q}`)(rl(x)), T = tp(s[pre + 'texture'] || s.texture), G = tp(s[pre + 'texture_l'] || s.texture_l);
+      if (!v.files[mp(b[1])] || !v.files[T]) continue; const j = json(v, mp(b[1])); if (!j || !j.vertices) continue; usados.add(chave(m[1], m[2]));
+      add({ ns: m[1], nome: m[2], titulo: titulo(m[1], m[2]), pack: pack(m[1], p), tipo: tipo(m[2]) || 'Arma', origem: 'Epic Fight', ef: { j, T, G: v.files[G] ? G : null } });
+    }
+    // 2. modelos de item: do mod, por custom_model_data, por items/*.json e por CIT
+    const visto = new Set(), estados = new Set(), iguais = new Set();
+    for (const p of P) { const m = /^assets\/([^/]+)\/models\/item\/(.+)\.json$/.exec(p), j = m && json(v, p); if (j && Array.isArray(j.overrides)) for (const o of j.overrides) if (o.model && o.predicate && o.predicate.custom_model_data == null) { const k = rl(o.model).join(':'); if (k !== m[1] + ':item/' + m[2] && !(lang[m[1]] && lang[m[1]].en_us || {})[`item.${m[1]}.${base(k)}`]) estados.add(k); } }   // defendendo, puxando o arco: e a mesma arma
+    const modelo = (id, nome, tit, t, forte, p, origem) => {
+      const [ns, q] = rl(id), k = ns + ':' + q; if (visto.has(k) || estados.has(k)) return; const j = json(v, modelPath(id)); if (!j) return; visto.add(k); let g; try { g = geometria(v, j, ns); } catch (e) { v.avisos.push(['a_modelo', k]); return; } if (!g || !g.faces.length) return;
+      if (!g.faces.some(f => png(v, texPath(f[0], ns)))) return; const T = t || tipo(nome), hand = /handheld/.test((resolver(v, j) || {}).vanilla || ''), sim = forte || !!T && !NAO.test(nome) && (g.d3 || hand || T !== 'Arma') && !(ns !== 'minecraft' && blocos.has(ns + ':' + nome));
+      if (!sim && (!g.d3 || NAO.test(nome) || blocos.has(ns + ':' + nome))) return;
+      if (!origem) { const r = resolver(v, j), h = JSON.stringify([ns, nome.match(/\d*$/)[0] ? nome : '', (tit.nomes || {}).en_us || tit, r.textures, r.elements, r.model]); if (iguais.has(h)) return; iguais.add(h); }   // mesmo nome e mesma imagem
+      add({ ns: rl(id)[0], nome, titulo: tit, pack: pack(ns, p), tipo: T || 'Arma', origem: g.d3 ? origem || 'Modelo 3D' : origem ? origem + ' (2D)' : 'Imagem 2D', ligado: sim, modelo: { j, g, ns } });
+    };
+    for (const p of P) {
+      const m = /^assets\/([^/]+)\/models\/item\/(.+)\.json$/.exec(p); if (!m) continue; const j = json(v, p); if (!j) continue;
+      if (Array.isArray(j.overrides)) for (const o of j.overrides) if (o.model && o.predicate) { const c = o.predicate.custom_model_data, [n2, q2] = rl(o.model), n = base(q2); if (c == null) { continue; } modelo(o.model, n, nomesCmd[c] || bonito(n), tipo(n) || tipo(m[2]), !!tipo(m[2]) && !NAO.test(m[2]), p, 'Custom Model Data'); }
+    }
+    for (const p of P) { const m = /^assets\/([^/]+)\/items\/(.+)\.json$/.exec(p); if (!m) continue; const walk = o => { if (!o || typeof o !== 'object') return; if (typeof o.model === 'string' && /model$/.test(o.type || '')) modelo(o.model, base(rl(o.model)[1]), titulo(m[1], base(rl(o.model)[1])), tipo(m[2]), !!tipo(m[2]) && !NAO.test(m[2]), p, 'Resource pack'); for (const k in o) walk(o[k]); }; walk(json(v, p)); }
+    for (const p of P) {
+      const m = /^assets\/([^/]+)\/models\/item\/(.+)\.json$/.exec(p); if (!m) continue; const j = json(v, p); if (!j) continue;
+      if (usados.has(chave(m[1], m[2])) || m[2].includes('/') && !tags.has(chave(m[1], m[2]))) continue;
+      if (m[1] === 'minecraft' && Array.isArray(j.overrides) && !v.files[texPath((j.textures || {}).layer0 || 'x')]) continue;
+      modelo(m[1] + ':item/' + m[2], m[2], titulo(m[1], m[2]), null, tags.has(chave(m[1], m[2])) && !NAO.test(m[2]), p);
+    }
+    const cits = {};
+    for (const p of P) {
+      const m = /^assets\/minecraft\/(?:optifine|mcpatcher|citresewn)\/cit\/(.+)\.properties$/.exec(p); if (!m) continue; const pr = {}; for (const l of texto(v, p).split('\n')) { const x = /^\s*([^#=\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(l); if (x) pr[x[1]] = x[2]; }
+      const dir = p.slice(0, p.lastIndexOf('/') + 1), ach = (s, ext) => { if (!s) return null; s = s.replace(/^\.\//, ''); if (!s.endsWith(ext)) s += ext; const c = [dir + s, 'assets/minecraft/' + s, 'assets/minecraft/optifine/cit/' + s, 'assets/minecraft/textures/' + s]; if (s.includes(':')) { const [a, b] = rl(s); c.push(`assets/${a}/${b}`, `assets/${a}/textures/${b}`, `assets/${a}/models/${b}`); } return c.find(x => v.files[x]); };
+      const it = (pr.items || pr.matchItems || '').replace(/minecraft:/g, ''), n = base(m[1]), nm = Object.keys(pr).find(k => /display\.Name|custom_name/.test(k)), tit = nm ? pr[nm].replace(/^(i?pattern|i?regex):/, '').replace(/[*?()|]/g, ' ').trim() || bonito(n) : bonito(n);
+      if (pr.type === 'armor') { for (const l of [1, 2]) { const k = Object.keys(pr).find(k => new RegExp(`^texture\\..*layer_${l}$`).test(k)), f = ach(k && pr[k], '.png'); if (f) (cits[n] ||= { tit, p })[l] = f; } continue; }
+      if (pr.type && pr.type !== 'item') continue; const t = tipo(n) || tipo(it), mo = ach(pr.model, '.json'), te0 = ach(pr.texture || Object.entries(pr).find(([k]) => /^texture/.test(k))?.[1] || (pr.model ? null : n), '.png'); if (!t && !/sword|axe|bow|shield|trident|hoe/.test(it)) continue;
+      let j; if (mo) { j = structuredClone(json(v, mo) || {}); for (const k in j.textures || {}) if (typeof j.textures[k] === 'string' && /^\.?\//.test(j.textures[k])) { const f = ach(j.textures[k], '.png'); if (f) j.textures[k] = '@' + f; } } else if (te0) j = { parent: 'item/handheld', textures: { layer0: '@' + te0 } }; else continue;
+      let g; try { g = geometria(v, j, 'minecraft'); } catch { continue; } if (g && g.faces.length) add({ ns: 'cit', nome: n, titulo: tit, pack: pack('minecraft', p), tipo: t || 'Arma', origem: g.d3 ? 'CIT' : 'CIT (2D)', modelo: { j, g, ns: 'minecraft' } });
+    }
+    // 3. armaduras
+    const icone = (ns, n) => [`assets/${ns}/textures/item/${n}.png`, `assets/${ns}/textures/items/${n}.png`].find(x => v.files[x]), jaArm = new Set();
+    const arm = (ns, n, slot, T, ossos, p, origem, tit) => { const k = ns + ':' + n; const im = png(v, T); if (jaArm.has(k) || !im || !Object.values(ossos).flat().some(f => { for (let a = 0.05; a < 1; a += 0.1) for (let b = 0.05; b < 1; b += 0.1) { const x = Math.trunc((f[3] + a * (f[8] - f[3]) + b * (f[18] - f[3])) * im.w), y = Math.trunc((f[4] + a * (f[9] - f[4]) + b * (f[19] - f[4])) * im.h); if (x >= 0 && y >= 0 && x < im.w && y < im.h && im.px[(y * im.w + x) * 4 + 3] > 20) return true; } return false; })) return; jaArm.add(k); add({ ns, nome: n, titulo: tit || titulo(ns, n), pack: pack(ns, p), tipo: SLOTPT[slot], origem, slot, armadura: { T, ossos, icone: icone(ns, n) } }); };
+    const achaTex = (ns, n) => { const q = n.replace(/_?(helmet|chestplate|leggings|boots|armor|mesh|layer_\d)$/, ''), c = P.filter(x => x.startsWith(`assets/${ns}/textures/`) && x.endsWith('.png') && /armor|entity|models/.test(x) && base(x).replace(/_?(armor|mesh|layer_\d)/g, '').startsWith(q)); return c.sort((a, b) => /mesh/.test(b) - /mesh/.test(a) || a.length - b.length)[0]; };
+    for (const p of P) {
+      let m; if (m = /^assets\/([^/]+)\/animmodels\/armor\/(.+)\.json$/.exec(p)) { const n = base(m[2]), slot = Object.keys(SLOTS).find(s => SLOTS[s].test(n)), j = json(v, p), T = achaTex(m[1], n); if (/^(helmet|chestplate|leggings?|leggins|boots)$/.test(n)) continue; if (slot && j && j.vertices && T) arm(m[1], n, slot, T, armaduraEF(malha(j), slot), p, 'Epic Fight'); else v.avisos.push(['a_armadura', n]); }
+    }
+    // armaduras escritas no codigo do mod
+    if (v.classes) try {
+      const K = Classes.abrir(v.classes), nsDe = {}; for (const p in v.files) { const m = /^assets\/([^/]+)\/models\/item\/(.+)\.json$/.exec(p); if (m) (nsDe[m[2]] ||= []).push(m[1]); }
+      for (const r of K.registros()) {
+        const [n0, n] = r.id.includes(':') ? rl(r.id) : [null, r.id], slot = Object.keys(SLOTS).find(s => new RegExp(SUF[s] + '|' + SLOTS[s].source).test(n)); if (!slot) continue; let a = null; try { a = K.armadura(r.classe); } catch { v.avisos.push(['a_armadura', n]); } if (!a || !a.T) continue;
+        const [tn, tp] = rl(a.T), T = `assets/${tn}/${tp}`, ns = n0 || (nsDe[n] || []).find(x => x === tn) || (nsDe[n] || [])[0] || tn, ossos = {}; if (!v.files[T]) { v.avisos.push(['a_textura', bonito(n)]); continue; }
+        for (const b of COBRE[slot]) { const F = (a.ossos[b] || []).flatMap(pecas); if (F.length) ossos[b] = F; } if (Object.keys(ossos).length) arm(ns, n, slot, T, ossos, `assets/${ns}/models/item/${n}.json`, 'Modelo 3D');
+      }
+    } catch (e) { v.avisos.push(['a_armadura', 'class']); }
+    for (const p of [...P].sort((a, b) => /\/entity\//.test(a) - /\/entity\//.test(b))) {
+      const m = /^assets\/([^/]+)\/(?:geo|geckolib\/models)\/(.+)\.json$/.exec(p); if (!m) continue; let n = base(m[2]).replace(/\.geo$/, ''); const j = json(v, p); let g; try { g = j && geo(j); } catch { v.avisos.push(['a_modelo', p]); } if (!g) continue;
+      if (/armor/i.test(p) || g.nomes.some(x => /armor(head|body|right|left)/i.test(x))) { const T = achaTex(m[1], n); if (!T) { v.avisos.push(['a_armadura', n]); continue; } const S = armaduraGeo(g), q = n.replace(/_?armor$/, ''); for (const s in S) arm(m[1], q + '_' + SUF[s], s, T, S[s], p, 'GeckoLib'); continue; }
+      const so = x => x.replace(/_/g, ''); let ij = json(v, `assets/${m[1]}/models/item/${n}.json`), foto = null;
+      if (!ij) { let pt = 0, id = n; for (const q of P) { const w = /^assets\/([^/]+)\/models\/item\/([^/]+)\.json$/.exec(q); if (!w || w[1] !== m[1]) continue; const j2 = json(v, q) || {}, l0 = (j2.textures || {}).layer0, s = so(w[2]) === so(n) ? 3 : l0 && so(base(rl(l0)[1])) === so(n) ? 2 : so(String(j2.parent || '')).includes('/' + so(n) + '.') ? 1 : 0; if (s > pt) { pt = s; ij = j2; id = w[2]; foto = l0 && texPath(l0); } } n = id; }   // fairystaffanimated.geo -> fairy_scepter
+      const t = tipo(n) || (tags.has(m[1] + ':' + n) ? 'Arma' : null); if (!t || NAO.test(n) || usados.has(chave(m[1], n))) continue;
+      const T = [`item/${n}`, `item/weapon/${n}`, `item/weapons/${n}`, `items/${n}`, `item/${m[2].replace(/\.geo$/, '')}`].map(x => `assets/${m[1]}/textures/${x}.png`).concat(P.filter(x => x.startsWith(`assets/${m[1]}/textures/`) && base(x) === n), foto || []).find(x => v.files[x] && png(v, x)); if (!T) { v.avisos.push(['a_textura', bonito(n)]); continue; }
+      const F = Object.values(g.ossos).flat().map(f => { const o = f.slice(); for (let k = 0; k < 4; k++) { o[k * 5] = f[k * 5] / 16 + 0.5; o[k * 5 + 1] = f[k * 5 + 1] / 16 + 0.51; o[k * 5 + 2] = f[k * 5 + 2] / 16 + 0.5; } return o; }); usados.add(chave(m[1], n));
+      const dup = itens.findIndex(i => i.ns === m[1] && i.nome === n); if (dup >= 0) itens.splice(dup, 1); const R = ij ? resolver(v, ij) : { display: {} };
+      add({ ns: m[1], nome: n, titulo: titulo(m[1], n), pack: pack(m[1], p), tipo: t, origem: 'GeckoLib', solto: { faces: F, T, display: R.display } });
+    }
+    for (const p of P) {
+      const m = /^assets\/([^/]+)\/textures\/models\/armor\/(.+)_layer_1\.png$/.exec(p); if (!m) continue; const n = m[2], l2 = p.replace('_layer_1', '_layer_2'); if (/overlay|emissive/.test(n)) continue; const mat = { gold: 'golden', turtle: 'turtle' }[n] || n;
+      for (const s of ['head', 'chest', 'legs', 'feet']) { if (s === 'legs' && !v.files[l2]) continue; const T = s === 'legs' ? l2 : p, im = png(v, T); if (!im) continue; arm(m[1], base(mat) + '_' + SUF[s], s, T, corpo(s), p, 'Armadura'); }
+    }
+    for (const n in cits) for (const s of ['head', 'chest', 'legs', 'feet']) { const T = cits[n][s === 'legs' ? 2 : 1]; if (T) arm('cit', n + '_' + SUF[s], s, T, corpo(s), cits[n].p, 'CIT', { nomes: Object.fromEntries(JOGO.map((c, q) => [c, cits[n].tit + ' ' + PECA[s][q]])), b: cits[n].tit }); }
+    const ids = new Set(); for (const i of itens) { let id = LIMPO(i.ns + '_' + i.nome).slice(0, 100), k = 2; while (ids.has(id)) id = LIMPO(i.ns + '_' + i.nome).slice(0, 96) + '_' + k++; ids.add(id); i.id = id; }
+    return titular(itens, idioma);
+  }
+
+  // ---- preparar: superficies + zonas
+  function preparar(v, it) {
+    if (it.pronto) return it.pronto; let pieces, kind = 'weapon', sup;                 // sup: [arquivo, faces, brilho]
+    const junta = (F, ns) => { const m = new Map(); for (const [t, f] of F) { const p = t[0] === '@' ? t.slice(1) : texPath(t, ns); if (png(v, p)) (m.get(p) || m.set(p, []).get(p)).push(f); } return m; };
+    if (it.ef) { const M = malha(it.ef.j); pieces = pedacos(M.faces, M.ossos); sup = [[it.ef.T, M.faces, false]]; if (it.ef.G) sup.push([it.ef.G, M.faces, true]); }
+    else if (it.armadura) { kind = 'armor'; const F = montar(it.armadura.ossos); pieces = [{ faces: F, fixed: -1, hand: [0, 0, 0] }]; sup = [[it.armadura.T, F, false]]; }
+    else {
+      const m = it.solto ? new Map([[it.solto.T, it.solto.faces]]) : junta(it.modelo.g.faces, it.modelo.ns), D = (it.solto ? it.solto.display : it.modelo.g.display) || {}, shield = it.tipo === 'Escudo';
+      sup = [...m].map(([p, F]) => [p, shield ? F.map(f => f.slice()) : naMao(F, D.thirdperson_righthand), /(_e|_glow|_glowing|_emissive|glowmask|_light)\.png$/.test(p)]); kind = shield ? 'shield' : 'weapon'; pieces = [{ faces: sup.flatMap(s => s[1]), fixed: it.tipo === 'Bainha' ? 2 : -1, hand: [0, 0, 0] }];
+    }
+    let len = 0; for (const f of pieces[0].faces) for (let i = 0; i < 4; i++) len = Math.max(len, Math.hypot(f[i * 5] - pieces[0].hand[0], f[i * 5 + 1] - pieces[0].hand[1], f[i * 5 + 2] - pieces[0].hand[2]));
+    const cru = it.ef ? pieces.map(p => ({ faces: p.faces.map(f => f.slice()), fixed: p.fixed, hand: p.hand })) : null, info = Zonas.layout(pieces, kind); let under = null; const S = [];
+    for (const [p, F, light] of sup) {
+      const im = png(v, p), w = im.fw, h = im.fh, cols = Math.max(1, Math.trunc(im.w / w)), n = cols * Math.max(1, Math.trunc(im.h / h)), R = Zonas.regions(info, F, w, h), frames = [], zs = [];
+      for (let k = 0; k < n; k++) { const px = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) px.set(im.px.subarray(((Math.trunc(k / cols) * h + y) * im.w + k % cols * w) * 4, ((Math.trunc(k / cols) * h + y) * im.w + k % cols * w + w) * 4), y * w * 4); const z = Zonas.classify(px, R); if (light) Zonas.overlay(z, px, R, under && under.px, under && under.z); frames.push(px); zs.push(z); }
+      const s = { arquivo: p, faces: F, light, w, h, cols, im, frames, zonas: zs, auto: zs.map(z => z.slice()), R }; if (!light && !under) under = { px: frames[0], z: zs[0] }; S.push(s);
+    }
+    return it.pronto = { sup: S, info, kind, len, cru, mudou: false };
+  }
+
+  // ---- gravar
+  const MODELO = 'assets/transmog/models/item/skin/';
+  function objTexto(id, grupos) {             // grupos: [textura, faces no espaço do modelo, brilho]
+    const o = [`mtllib ${id}.mtl`], m = []; let n = 0; const r = a => +a.toFixed(5);
+    grupos.forEach(([t, F, g], k) => {
+      m.push(`newmtl m${k}`, `Ka ${g ? '1 1 1' : '0 0 0'}`, 'Kd 1 1 1', `map_Kd ${t}`); o.push(`usemtl m${k}`);
+      for (const f of F) { const N = normal(f).slice(20), tri = f[10] === f[15] && f[11] === f[16] && f[12] === f[17], c = tri ? 3 : 4; for (let i = 0; i < c; i++) o.push(`v ${r(f[i * 5] + (g ? N[0] * 0.0008 : 0))} ${r(f[i * 5 + 1] + (g ? N[1] * 0.0008 : 0))} ${r(f[i * 5 + 2] + (g ? N[2] * 0.0008 : 0))}`, `vt ${r(Math.max(0, Math.min(1, f[i * 5 + 3])))} ${r(Math.max(0, Math.min(1, f[i * 5 + 4])))}`); o.push(`vn ${N.map(r).join(' ')}`); n++; const V = objTexto.v; o.push('f ' + Array.from({ length: c }, (_, i) => `${V + i + 1}/${V + i + 1}/${n}`).join(' ')); objTexto.v += c; }
+    });
+    return [o.join('\n') + '\n', m.join('\n') + '\n'];
+  }
+  function euler(M) { const y = Math.asin(Math.max(-1, Math.min(1, M[2]))), c = Math.cos(y); return (Math.abs(c) > 1e-5 ? [Math.atan2(-M[5], M[8]), y, Math.atan2(-M[1], M[0])] : [Math.atan2(M[7], M[4]), y, 0]).map(a => +(a * 180 / Math.PI).toFixed(3)); }
+  const idiomas = (it, bainha) => bainha ? { names: Object.fromEntries(JOGO.map((c, q) => [c, nomeDe(it, c) + BAINHA[q]])) } : Object.keys(it.nomes).length ? { names: it.nomes } : {};
+  function gravar(v, itens, nomePack, feito) {
+    const out = {}, cat = [], arms = [], put = (p, d) => { out[p] = typeof d === 'string' ? te.encode(d) : d; }, erros = [];
+    put('pack.mcmeta', JSON.stringify({ pack: { pack_format: 15, description: nomePack + ' (Fashioncraft)' } }));
+    const imagem = (orig, dest) => { put(`assets/transmog/textures/${dest}.png`, v.files[orig]); if (v.files[orig + '.mcmeta']) put(`assets/transmog/textures/${dest}.png.mcmeta`, v.files[orig + '.mcmeta']); };
+    const zona = (s, ns, dest) => { const g = new Uint8Array(s.im.w * s.im.h).fill(255); s.zonas.forEach((z, k) => { const X = k % s.cols * s.w, Y = Math.trunc(k / s.cols) * s.h; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const a = z[y * s.w + x]; if (a >= 0) g[(Y + y) * s.im.w + X + x] = a; } }); put(`assets/transmog/zones/${ns}/${dest}.png`, gravarPng(s.im.w, s.im.h, g)); };
+    itens.forEach((it, q) => {
+      try {
+        const pr = preparar(v, it), id = it.id, mapa = {};
+        pr.sup.forEach((s, k) => { const d = (it.armadura ? 'fcp/' : 'item/fcp/') + id + (k ? '_' + k : ''); mapa[s.arquivo] = d; imagem(s.arquivo, d); zona(s, 'transmog', d); if (pr.mudou) { const m = /^assets\/([^/]+)\/textures\/(.+)\.png$/.exec(s.arquivo); if (m) zona(s, m[1], m[2]); } });
+        if (it.armadura) {
+          const T = `textures/${mapa[it.armadura.T]}.png`; put(`assets/transmog/armor_models/${id}.json`, JSON.stringify({ [T]: it.armadura.ossos }, (k, x) => typeof x === 'number' ? +x.toFixed(4) : x)); let ic = T; if (it.armadura.icone) { imagem(it.armadura.icone, 'fcp/' + id + '_icon'); ic = `textures/fcp/${id}_icon.png`; }
+          arms.push({ id, name: nomeDe(it, 'en_us'), ...idiomas(it), pack: it.pack || nomePack, slot: it.slot, texture: T, icon: ic, parts: {}, mesh: id });
+        } else if (it.modelo) {
+          const j = copiar(v, it.modelo.j, it.modelo.ns, mapa, put, id, { n: 0 }); put(MODELO + id + '.json', JSON.stringify(j)); cat.push({ id, name: nomeDe(it, 'en_us'), ...idiomas(it), pack: it.pack || nomePack, type: it.tipo, len: +pr.len.toFixed(3) });
+        } else {
+          const peca = (pid, faces, hand, sufixo, tipo, geoDisp) => {
+            const w = faces.map(f => { const o = f.slice(); if (hand) for (let i = 0; i < 4; i++) for (let a = 0; a < 3; a++) o[i * 5 + a] += 0.5 - hand[a]; return o; }); objTexto.v = 0; const G = pr.sup.map(s => ['transmog:' + mapa[s.arquivo], w, s.light]), [o, m] = objTexto(pid, G);
+            put(MODELO + pid + '.obj', o); put(MODELO + pid + '.mtl', m); put(MODELO + pid + '.json', JSON.stringify({ loader: 'forge:obj', model: `transmog:models/item/skin/${pid}.obj`, automatic_culling: false, shade_quads: true, flip_v: false, emissive_ambient: true, textures: { particle: 'transmog:' + mapa[pr.sup[0].arquivo] }, display: geoDisp || mostra(w) }));
+            cat.push({ id: pid, name: nomeDe(it, 'en_us') + (sufixo ? BAINHA[1] : ''), ...idiomas(it, sufixo), pack: it.pack || nomePack, type: tipo, len: +pr.len.toFixed(3) });
+          };
+          if (it.solto) peca(id, it.solto.faces, null, false, it.tipo, Object.keys(it.solto.display || {}).length ? it.solto.display : null);
+          else { const [a, ...B] = pr.cru; peca(id, a.faces, a.hand, false, it.tipo === 'Bainha' ? 'Arma' : it.tipo); const b = B.find(b => b.fixed === 2); if (b) { const [lo, hi] = Zonas.bounds(b.faces); peca(id + '_bainha', b.faces, lo.map((x, i) => (x + hi[i]) / 2), true, 'Bainha'); } }
+        }
+      } catch (e) { erros.push(it.titulo + ': ' + e.message); }
+      feito && feito(q + 1);
+    });
+    if (cat.length) put('fcp/catalog.json', JSON.stringify(cat)); if (arms.length) put('fcp/armors.json', JSON.stringify(arms));
+    put('fcp/info.json', JSON.stringify({ name: nomePack, format: 1, converter: '1.0' }));
+    return { zip: fflate.zipSync(Object.fromEntries(Object.entries(out).map(([k, d]) => [k, k.endsWith('.png') ? [d, { level: 0 }] : d])), { level: 6 }), erros, armas: cat.length, armaduras: arms.length, arquivos: out };
+  }
+  /* mostra a arma do Epic Fight nas maos, no chao e no inventario */
+  function mostra(F) {
+    const [lo, hi] = Zonas.bounds(F), c = lo.map((a, i) => (a + hi[i]) / 2 - 0.5), L = Math.max(...hi.map((a, i) => a - lo[i])), M = mul(rot('z', -45), rot('y', 90)), s = Math.min(4, 1.3 / L), lim = t => t.map(a => +Math.max(-80, Math.min(80, a)).toFixed(3)), centro = (R, k) => lim(app(R, ...c).map(a => -a * k * 16));
+    const H = { rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1] }, P = { rotation: [-65, 0, 0], translation: [1.13, 3.2, 1.13], scale: [0.68, 0.68, 0.68] };
+    return { thirdperson_righthand: H, thirdperson_lefthand: H, firstperson_righthand: P, firstperson_lefthand: P, gui: { rotation: euler(M), translation: centro(M, s), scale: [s, s, s].map(a => +a.toFixed(4)) }, fixed: { rotation: euler(M), translation: centro(M, s), scale: [s, s, s].map(a => +a.toFixed(4)) }, ground: { rotation: [0, 0, 0], translation: centro([1, 0, 0, 0, 1, 0, 0, 0, 1], 0.5), scale: [0.5, 0.5, 0.5] } };
+  }
+  /* copia um modelo de item trocando texturas e .obj pelos nossos */
+  function copiar(v, j, ns, mapa, put, id, c, fundo = 0) {
+    const m = resolver(v, j), o = { ...m }; delete o.vanilla; if (m.vanilla && !m.elements && !m.loader) o.parent = m.vanilla; if (!Object.keys(o.display).length) delete o.display;
+    const troca = t => { if (typeof t !== 'string' || t[0] === '#') return t; const p = t[0] === '@' ? t.slice(1) : texPath(t, ns); if (!mapa[p] && v.files[p]) { const d = `item/fcp/${id}_x${c.n++}`; mapa[p] = d; put(`assets/transmog/textures/${d}.png`, v.files[p]); if (v.files[p + '.mcmeta']) put(`assets/transmog/textures/${d}.png.mcmeta`, v.files[p + '.mcmeta']); } return mapa[p] ? 'transmog:' + mapa[p] : t; };
+    o.textures = Object.fromEntries(Object.entries(m.textures).map(([k, t]) => [k, troca(t && typeof t === 'object' ? t.sprite : t)])); if (!Object.keys(o.textures).length) delete o.textures;
+    if (typeof m.model === 'string' && /\.obj$/.test(m.model)) {
+      const p = modelPath(m.model, ns), n = `${id}_o${c.n++}`; let t = texto(v, p) || ''; const lib = /^mtllib\s+(.+?)\s*$/m.exec(t); const q = lib && (m.mtl_override ? modelPath(m.mtl_override, ns) : lib[1].includes(':') ? modelPath(lib[1]) : p.slice(0, p.lastIndexOf('/') + 1) + lib[1]); delete o.mtl_override;
+      put(MODELO + n + '.obj', t.replace(/^mtllib\s+.+$/m, `mtllib ${n}.mtl`)); put(MODELO + n + '.mtl', (q && texto(v, q) || '').replace(/^(\s*map_Kd\s+)(.+?)\s*$/gm, (_, a, b) => a + troca(b))); o.model = `transmog:models/item/skin/${n}.obj`;
+    }
+    if (fundo < 6) { if (m.base) o.base = copiar(v, m.base, ns, mapa, put, id, c, fundo + 1); for (const k of ['perspectives', 'children', 'parts']) if (m[k]) o[k] = Object.fromEntries(Object.entries(m[k]).map(([a, b]) => [a, copiar(v, b, ns, mapa, put, id, c, fundo + 1)])); }
+    return o;
+  }
+  return { naMao, titular, novo, abrir, procurar, preparar, gravar, png, lerPng, gravarPng, geometria, json };
+})(typeof fflate !== 'undefined' ? fflate : require('./fflate.js'), typeof Zonas !== 'undefined' ? Zonas : require('./zonas.js'), typeof Classes !== 'undefined' ? Classes : require('./classes.js'));
+if (typeof module !== 'undefined') module.exports = Motor;
+</script>
+<script>/* Textos do conversor. A ordem e sempre: pt, en, es, zh. {0} {1} = valores */
+const Textos = (() => {
+  const LINGUAS = ['pt', 'en', 'es', 'zh'], T = {
+    titulo: ['Conversor Fashioncraft', 'Fashioncraft Converter', 'Conversor de Fashioncraft', 'Fashioncraft 转换器'],
+    intro: ['Transforma armas e armaduras de mods, resource packs e datapacks em um pacote que o Fashioncraft lê e pinta por partes. Tudo acontece no seu computador; nada é enviado.', 'Turns weapons and armor from mods, resource packs and data packs into a pack that Fashioncraft can read and paint part by part. Everything runs on your computer; nothing is uploaded.', 'Convierte armas y armaduras de mods, paquetes de recursos y de datos en un paquete que Fashioncraft lee y pinta por partes. Todo ocurre en tu computadora; no se envía nada.', '把模组、资源包和数据包中的武器与盔甲转换成 Fashioncraft 可以读取并分部位染色的包。全部在你的电脑上完成，不会上传任何文件。'],
+    solta: ['Solte os arquivos aqui', 'Drop your files here', 'Suelta los archivos aquí', '把文件拖到这里'],
+    solta2: ['ou toque para escolher: .jar de mods, .zip de resource packs e datapacks. Pode ser vários de uma vez.', 'or tap to choose: mod .jar files, resource pack and data pack .zip files. Several at once is fine.', 'o toca para elegir: .jar de mods, .zip de paquetes de recursos y de datos. Pueden ser varios a la vez.', '或点击选择：模组 .jar、资源包和数据包 .zip，可一次选择多个。'],
+    lingua: ['Idioma', 'Language', 'Idioma', '语言'], itensL: ['Itens encontrados', 'Items found', 'Objetos encontrados', '找到的物品'],
+    exemplo: ['Exemplo', 'Example', 'Ejemplo', '示例'], exemploS: ['Esta espada é só um exemplo, para você testar as ferramentas. Ela some quando você soltar um arquivo.', 'This sword is only an example so you can try the tools. It goes away when you drop a file.', 'Esta espada es solo un ejemplo para probar las herramientas. Desaparece cuando sueltes un archivo.', '这把剑只是示例，供你试用工具。放入文件后它会消失。'], espada: ['Espada de exemplo', 'Example sword', 'Espada de ejemplo', '示例剑'],
+    buscar: ['Buscar', 'Search', 'Buscar', '搜索'], buscarP: ['Buscar pelo nome', 'Search by name', 'Buscar por nombre', '按名称搜索'], tipoL: ['Tipo', 'Type', 'Tipo', '类型'],
+    marcar: ['Marcar todos', 'Select all', 'Marcar todos', '全选'], desmarcar: ['Desmarcar todos', 'Clear all', 'Desmarcar todos', '全不选'], mais: ['Mostrar mais', 'Show more', 'Mostrar más', '显示更多'],
+    todosMods: ['Todos os mods', 'All mods', 'Todos los mods', '所有模组'], todosTipos: ['Todos os tipos', 'All types', 'Todos los tipos', '所有类型'],
+    achados1: ['1 item encontrado', '1 item found', '1 objeto encontrado', '找到 1 个物品'], achados: ['{0} itens encontrados', '{0} items found', '{0} objetos encontrados', '找到 {0} 个物品'],
+    listaS: ['À esquerda, como é; à direita, as partes. Os desmarcados parecem não ser armas: marque se quiser.', 'Left: how it looks. Right: its parts. Unticked items do not look like weapons; tick them if you want.', 'A la izquierda, cómo es; a la derecha, las partes. Los desmarcados no parecen armas: márcalos si quieres.', '左边是原貌，右边是部位划分。未勾选的看起来不是武器，需要的话可以勾选。'],
+    nada: ['Nada com esse filtro.', 'Nothing matches this filter.', 'Nada con ese filtro.', '没有符合条件的物品。'], corrigida: ['corrigida', 'edited', 'corregida', '已修改'], incluir: ['Incluir {0}', 'Include {0}', 'Incluir {0}', '包含 {0}'], falhou: ['não consegui abrir', 'could not open', 'no se pudo abrir', '无法打开'],
+    aviso1: ['1 aviso', '1 warning', '1 aviso', '1 条提示'], avisos: ['{0} avisos', '{0} warnings', '{0} avisos', '{0} 条提示'],
+    escolhida: ['Arma escolhida', 'Selected item', 'Arma elegida', '当前物品'], ferramentas: ['Ferramentas', 'Tools', 'Herramientas', '工具'], partes: ['Partes', 'Parts', 'Partes', '部位'],
+    girar: ['Girar', 'Rotate', 'Girar', '旋转'], peca: ['Pecinha', 'Piece', 'Pieza', '零件'], cor: ['Cor', 'Color', 'Color', '颜色'], pincel: ['Pincel', 'Brush', 'Pincel', '画笔'],
+    verPartes: ['Ver partes', 'Show parts', 'Ver partes', '显示部位'], desfazer: ['Desfazer', 'Undo', 'Deshacer', '撤销'], auto: ['Voltar ao automático', 'Back to automatic', 'Volver al automático', '恢复自动划分'],
+    ajGirar: ['Arraste para girar. Role para aproximar.', 'Drag to rotate. Scroll to zoom.', 'Arrastra para girar. Usa la rueda para acercar.', '拖动旋转，滚动缩放。'], ajPinta: ['Clique na arma para pintar a parte escolhida. Arraste o fundo para girar.', 'Click the weapon to assign the chosen part. Drag the background to rotate.', 'Haz clic en el arma para asignar la parte elegida. Arrastra el fondo para girar.', '点击武器将其归入所选部位，拖动背景可旋转。'],
+    exGirar: ['Passe o mouse em uma parte para ver só ela. Achou algo errado? Escolha Pecinha, Cor ou Pincel, escolha a parte certa e clique na arma.', 'Hover a part to see only that part. Something wrong? Pick Piece, Color or Brush, pick the right part and click the weapon.', 'Pasa el ratón por una parte para ver solo esa. ¿Algo está mal? Elige Pieza, Color o Pincel, elige la parte correcta y haz clic en el arma.', '将鼠标移到某个部位上可单独查看。划分有误？选择“零件”“颜色”或“画笔”，再选正确的部位并点击武器。'],
+    exPeca: ['Pecinha: o bloquinho inteiro que você clicar passa para a parte escolhida.', 'Piece: the whole block you click moves to the chosen part.', 'Pieza: el bloque entero en el que hagas clic pasa a la parte elegida.', '零件：点击的整个小块会归入所选部位。'], exCor: ['Cor: tudo que tem essa cor, dentro da mesma parte, passa para a parte escolhida.', 'Color: everything with that color inside the same part moves to the chosen part.', 'Color: todo lo que tenga ese color dentro de la misma parte pasa a la parte elegida.', '颜色：同一部位内所有相同颜色的像素会归入所选部位。'], exPincel: ['Pincel: passa só o que você riscar para a parte escolhida.', 'Brush: only what you draw over moves to the chosen part.', 'Pincel: solo lo que traces pasa a la parte elegida.', '画笔：只有涂过的地方会归入所选部位。'],
+    p0: ['Parte 1', 'Part 1', 'Parte 1', '部位 1'], p1: ['Parte 2', 'Part 2', 'Parte 2', '部位 2'], p2: ['Parte 3', 'Part 3', 'Parte 3', '部位 3'], p3: ['Padrão 1', 'Pattern 1', 'Patrón 1', '花纹 1'], p4: ['Padrão 2', 'Pattern 2', 'Patrón 2', '花纹 2'], p5: ['Padrão 3', 'Pattern 3', 'Patrón 3', '花纹 3'], p6: ['Padrão da lâmina', 'Blade pattern', 'Patrón de la hoja', '刀刃花纹'], p7: ['Lâmina', 'Blade', 'Hoja', '刀刃'],
+    d0: ['guarda', 'guard', 'guarda', '护手'], d1: ['cabo', 'handle', 'mango', '握柄'], d2: ['ponta de baixo ou bainha', 'pommel or sheath', 'pomo o vaina', '柄头或刀鞘'], d3: ['desenho da guarda', 'guard details', 'detalles de la guarda', '护手的花纹'], d4: ['desenho do cabo', 'handle details', 'detalles del mango', '握柄的花纹'], d5: ['desenho da parte 3', 'part 3 details', 'detalles de la parte 3', '部位 3 的花纹'],
+    nomePack: ['Nome do pacote', 'Pack name', 'Nombre del paquete', '包名'], meuPack: ['Meu pacote', 'My pack', 'Mi paquete', '我的外观包'], baixar: ['Baixar pacote', 'Download pack', 'Descargar paquete', '下载包'], comece: ['Solte um arquivo para começar.', 'Drop a file to start.', 'Suelta un archivo para empezar.', '放入文件即可开始。'],
+    marcado1: ['1 item marcado.', '1 item selected.', '1 objeto marcado.', '已选 1 个物品。'], marcados: ['{0} itens marcados.', '{0} items selected.', '{0} objetos marcados.', '已选 {0} 个物品。'], abrindo: ['Abrindo {0}…', 'Opening {0}…', 'Abriendo {0}…', '正在打开 {0}…'], procurando: ['Procurando armas e armaduras…', 'Looking for weapons and armor…', 'Buscando armas y armaduras…', '正在查找武器和盔甲…'],
+    vazio: ['Não achei armas nem armaduras nesses arquivos. Se o mod desenha tudo por código, o conversor não alcança, mas o Fashioncraft ainda pode ler com o mod instalado.', 'No weapons or armor found in these files. If the mod draws them purely in code, the converter cannot reach them, but Fashioncraft may still read them with the mod installed.', 'No encontré armas ni armaduras en estos archivos. Si el mod las dibuja solo por código, el conversor no puede leerlas, pero Fashioncraft quizá sí con el mod instalado.', '在这些文件中没有找到武器或盔甲。如果模组完全用代码绘制模型，转换器无法读取；安装该模组后，Fashioncraft 仍可能识别。'],
+    naoAbriu: ['Não consegui abrir: {0}', 'Could not open: {0}', 'No se pudo abrir: {0}', '无法打开：{0}'], preparando: ['Preparando {0} de {1}…', 'Preparing {0} of {1}…', 'Preparando {0} de {1}…', '正在处理 {0}/{1}…'], montando: ['Montando o pacote…', 'Building the pack…', 'Creando el paquete…', '正在生成包…'],
+    resumo: ['Pronto! {0} armas e {1} armaduras, {2} MB.', 'Done! {0} weapons and {1} armor pieces, {2} MB.', '¡Listo! {0} armas y {1} armaduras, {2} MB.', '完成！{0} 件武器，{1} 件盔甲，{2} MB。'], fora: [' {0} não entraram: {1}.', ' {0} left out: {1}.', ' {0} no entraron: {1}.', ' 有 {0} 件未加入：{1}。'], arraste: [' Agora arraste o {0} para a janela do Fashioncraft no jogo (versão 3.8 ou mais nova).', ' Now drag the {0} onto the Fashioncraft window in the game (version 3.8 or newer).', ' Ahora arrastra el {0} a la ventana de Fashioncraft en el juego (versión 3.8 o posterior).', ' 现在把 {0} 文件拖到游戏中的 Fashioncraft 窗口（3.8 或更高版本）。'],
+    semDl: ['Esta tela não deixa baixar arquivos. Abra no navegador do computador, ou use a versão offline que vem com o mod.', 'This view cannot save files. Open it in a desktop browser, or use the offline version that comes with the mod.', 'Esta vista no permite descargar archivos. Ábrela en el navegador de la computadora o usa la versión sin conexión que viene con el mod.', '此界面无法保存文件。请在电脑浏览器中打开，或使用模组附带的离线版。'], cancelado: ['Download cancelado.', 'Download cancelled.', 'Descarga cancelada.', '已取消下载。'], erroDl: ['Não deu para baixar: {0}', 'Could not download: {0}', 'No se pudo descargar: {0}', '下载失败：{0}'],
+    a_embutido: ['Um mod embutido em {0} não abriu.', 'A mod bundled inside {0} did not open.', 'Un mod incluido en {0} no se abrió.', '{0} 中内置的一个模组无法打开。'], a_json: ['Arquivo com defeito: {0}', 'Broken file: {0}', 'Archivo dañado: {0}', '文件损坏：{0}'], a_png: ['Imagem que não abriu: {0}', 'Image that did not open: {0}', 'Imagen que no se abrió: {0}', '无法打开的图片：{0}'], a_modelo: ['Modelo que não consegui ler: {0}', 'Model I could not read: {0}', 'Modelo que no pude leer: {0}', '无法读取的模型：{0}'], a_armadura: ['Armadura {0}: não achei a textura dela.', 'Armor {0}: its texture was not found.', 'Armadura {0}: no encontré su textura.', '盔甲 {0}：找不到贴图。'], a_textura: ['{0}: achei o modelo, mas não a textura.', '{0}: found the model but not the texture.', '{0}: encontré el modelo, pero no la textura.', '{0}：找到了模型，但没有找到贴图。'],
+    t_Arma: ['Arma', 'Weapon', 'Arma', '武器'], t_Espada: ['Espada', 'Sword', 'Espada', '剑'], t_Machado: ['Machado', 'Axe', 'Hacha', '斧'], 't_Lança': ['Lança', 'Spear', 'Lanza', '长枪'], t_Foice: ['Foice', 'Scythe', 'Guadaña', '镰刀'], t_Adaga: ['Adaga', 'Dagger', 'Daga', '匕首'], t_Martelo: ['Martelo', 'Hammer', 'Martillo', '锤'], t_Arco: ['Arco', 'Ranged', 'A distancia', '远程武器'], t_Cajado: ['Cajado', 'Staff', 'Bastón', '法杖'], t_Escudo: ['Escudo', 'Shield', 'Escudo', '盾牌'], t_Bainha: ['Bainha', 'Sheath', 'Vaina', '刀鞘'], t_Capacete: ['Capacete', 'Helmet', 'Casco', '头盔'], t_Peitoral: ['Peitoral', 'Chestplate', 'Peto', '胸甲'], 't_Calça': ['Calça', 'Leggings', 'Pantalón', '护腿'], t_Bota: ['Bota', 'Boots', 'Botas', '靴子'],
+    'o_Modelo 3D': ['Modelo 3D', '3D model', 'Modelo 3D', '3D 模型'], 'o_Imagem 2D': ['Imagem 2D', '2D image', 'Imagen 2D', '2D 图片'], o_Armadura: ['Armadura', 'Armor', 'Armadura', '盔甲'], 'o_Resource pack': ['Resource pack', 'Resource pack', 'Paquete de recursos', '资源包'],
+  };
+  let i = 1;
+  const t = (k, ...a) => (T[k] ? T[k][i] : k).replace(/\{(\d)\}/g, (_, n) => a[n] ?? '');
+  return { LINGUAS, NOMES: ['Português', 'English', 'Español', '中文'], HTML: ['pt-BR', 'en', 'es', 'zh-CN'], JOGO: ['pt_br', 'en_us', 'es_es', 'zh_cn'], T, t, tem: k => k in T, usar: l => { i = Math.max(0, LINGUAS.indexOf(l)); }, atual: () => LINGUAS[i], idx: () => i };
+})();
+if (typeof module !== 'undefined') module.exports = Textos;
+</script>
+<script>/* Desenha a arma pixel a pixel (sem WebGL): serve para ver, girar e saber em qual pixel da textura o mouse esta. */
+const Desenho = (() => {
+  const COR = [[47, 107, 255], [181, 101, 29], [255, 212, 0], [127, 208, 255], [255, 178, 122], [255, 246, 176], [255, 47, 208], [221, 221, 221]];
+  /* alvo: {w,h,px:Uint8ClampedArray, z:Float32Array, id:Int32Array}; id = superficie<<24 | pixel, ou -1 */
+  function tela(w, h) { return { w, h, px: new Uint8ClampedArray(w * h * 4), z: new Float32Array(w * h), id: new Int32Array(w * h) }; }
+  function render(t, pr, { giro = 0, incl = 0, zoom = 1, dx = 0, dy = 0, zonas = false, quadro = 0, marca = -1, x0 = 0, larg = t.w, limpa = true, frente = 1 } = {}) {
+    if (limpa) { t.px.fill(0); t.z.fill(-1e9); t.id.fill(-1); }
+    if (!pr.caixa) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; const todas = pr.sup.flatMap(s => s.faces), corte = todas.filter(f => Math.abs((f[8] - f[3]) * (f[14] - f[4]) - (f[13] - f[3]) * (f[9] - f[4])) < 0.98); for (const f of corte.length > 8 ? corte : todas) for (let i = 0; i < 4; i++) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], f[i * 5 + a]); hi[a] = Math.max(hi[a], f[i * 5 + a]); } pr.caixa = [lo, hi]; }
+    const [lo, hi] = pr.caixa, c = lo.map((a, i) => (a + hi[i]) / 2), raio = Math.max(1e-4, Math.hypot(hi[0] - lo[0], hi[2] - lo[2]) / 2), alt = Math.max(1e-4, hi[1] - lo[1]);
+    const S = Math.min((larg - 12) / (giro || incl ? 2 * raio : Math.max(1e-4, hi[0] - lo[0])), (t.h - 12) / alt) * zoom, cg = Math.cos(giro), sg = Math.sin(giro), ci = Math.cos(incl), si = Math.sin(incl), X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0];
+    pr.sup.forEach((s, si2) => {
+      if (s.alt) return; const w = s.w, h = s.h, px = s.frames[quadro % s.frames.length], zn = s.zonas[quadro % s.zonas.length], bias = s.light ? raio * 2e-3 : 0;
+      for (const f of s.faces) for (const T of [[0, 5, 10], [0, 10, 15]]) {
+        for (let i = 0; i < 3; i++) { const a = (f[T[i]] - c[0]) * frente, b = f[T[i] + 1] - c[1], d = (f[T[i] + 2] - c[2]) * frente, x = a * cg + d * sg, z = d * cg - a * sg; X[i] = x0 + larg / 2 + x * S + dx; Y[i] = t.h / 2 - (b * ci - z * si) * S + dy; Z[i] = z * ci + b * si; }
+        const ar = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(ar) < 1e-7) continue;
+        const L = Math.max(x0, Math.ceil(Math.min(...X) - 0.5)), R = Math.min(x0 + larg - 1, Math.floor(Math.max(...X) + 0.5)), To = Math.max(0, Math.ceil(Math.min(...Y) - 0.5)), B = Math.min(t.h - 1, Math.floor(Math.max(...Y) + 0.5));
+        const nx = (Y[1] - Y[0]) * (Z[2] - Z[0]) - (Z[1] - Z[0]) * (Y[2] - Y[0]), ny = (Z[1] - Z[0]) * (X[2] - X[0]) - (X[1] - X[0]) * (Z[2] - Z[0]), luz = s.light ? 1 : 0.72 + 0.28 * Math.abs(ar) / (Math.hypot(nx * S, ny * S, ar) || 1);
+        const [p, q, r] = T, eps = 0.004, mu = (f[p + 3] + f[q + 3] + f[r + 3]) / 3, mv = (f[p + 4] + f[q + 4] + f[r + 4]) / 3, ku = Math.min(0.5, 0.03 / (w * Math.abs(f[q + 3] - f[p + 3] || f[r + 3] - f[p + 3]) || 1)), kv = Math.min(0.5, 0.03 / (h * Math.abs(f[q + 4] - f[p + 4] || f[r + 4] - f[p + 4]) || 1));   // longe da borda: nao pega o pixel vizinho
+        for (let y = To; y <= B; y++) for (let x = L; x <= R; x++) {
+          const u = ((x - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (y - Y[0])) / ar, v = ((X[1] - X[0]) * (y - Y[0]) - (x - X[0]) * (Y[1] - Y[0])) / ar; if (u < -eps || v < -eps || u + v > 1 + eps) continue;
+          const k = y * t.w + x, d = Z[0] + u * (Z[1] - Z[0]) + v * (Z[2] - Z[0]) + bias; if (d < t.z[k]) continue;
+          const tx = Math.min(w - 1, Math.max(0, Math.floor(((f[p + 3] + u * (f[q + 3] - f[p + 3]) + v * (f[r + 3] - f[p + 3])) * (1 - ku) + mu * ku) * w))), ty = Math.min(h - 1, Math.max(0, Math.floor(((f[p + 4] + u * (f[q + 4] - f[p + 4]) + v * (f[r + 4] - f[p + 4])) * (1 - kv) + mv * kv) * h))), i = ty * w + tx; if (px[i * 4 + 3] <= 20) continue;
+          t.z[k] = d; t.id[k] = si2 << 24 | i; const z = zn[i]; let a = px[i * 4], b = px[i * 4 + 1], e = px[i * 4 + 2];
+          if (zonas && z >= 0) { const g = 0.75 + 0.25 * Math.max(a, b, e) / 255; [a, b, e] = COR[z]; a *= g; b *= g; e *= g; } else if (marca >= 0 && z !== marca) { a = a * 0.25 + 40; b = b * 0.25 + 42; e = e * 0.25 + 46; }
+          t.px[k * 4] = a * luz; t.px[k * 4 + 1] = b * luz; t.px[k * 4 + 2] = e * luz; t.px[k * 4 + 3] = 255;
+        }
+      }
+    });
+    return t;
+  }
+  return { tela, render, COR };
+})();
+if (typeof module !== 'undefined') module.exports = Desenho;
+</script>
+<script>{
+const $ = s => document.querySelector(s), { t } = Textos, nomeTipo = x => Textos.tem('t_' + x) ? t('t_' + x) : x, nomeOrigem = x => { const m = /^(.*?)( \(2D\))?$/.exec(x); return (Textos.tem('o_' + m[1]) ? t('o_' + m[1]) : m[1]) + (m[2] || ''); };
+let v = Motor.novo(), itens = [], atual = null, exemplo = true, limite = 60, ferr = 'girar', parte = 7, zonas = false, giro = 0.35, incl = 0, zoom = 1, desfaz = [], marca = -1, ocupado = false, dl = null, fala = null, noArtefato = !!(window.claude && window.claude.use);
+if (noArtefato) window.claude.use('downloads').then(d => { dl = d; });
+const dorme = () => new Promise(r => setTimeout(r)), diz = f => { fala = f; $('#estado').textContent = f(); };
+
+function criaExemplo() {
+  const px = new Uint8ClampedArray(32 * 32 * 4), put = (x, y, w, h, c, n = 0) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const k = (j * 32 + i) * 4, s = 1 - ((i * 7 + j * 5) % 4) * 0.07 * (n || 1); px[k] = c[0] * s; px[k + 1] = c[1] * s; px[k + 2] = c[2] * s; px[k + 3] = 255; } };
+  put(0, 0, 8, 32, [90, 170, 225]); for (let y = 3; y < 28; y += 5) { put(3, y, 2, 3, [255, 240, 150]); } put(8, 0, 16, 6, [214, 160, 52]); put(14, 1, 4, 4, [200, 30, 60]); put(8, 8, 6, 14, [96, 58, 38]); for (let y = 9; y < 22; y += 4) put(8, y, 6, 1, [150, 100, 60]); put(16, 8, 8, 8, [180, 26, 50]);
+  const f = (uv, k) => Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map(d => [d, { uv: /north|south/.test(d) ? uv : k || uv, texture: '#0' }])), E = 0.5;
+  const el = [[[6.5, 7, 7.5], [9.5, 29, 8.5], f([0, 0, 4, 16], [0, 0, 1, 16])], [[7.2, 29, 7.6], [8.8, 31, 8.4], f([1, 0, 3, 1])], [[2.5, 5, 7], [13.5, 7, 9], f([4, 0, 12, 3], [4, 0, 5, 3])], [[1.5, 6.5, 7.2], [3, 8.5, 8.8], f([4, 0, 6, 2])], [[13, 6.5, 7.2], [14.5, 8.5, 8.8], f([4, 0, 6, 2])], [[7.2, -3, 7.2], [8.8, 5, 8.8], f([4, 4, 7, 11])], [[6.7, -5.5, 6.7], [9.3, -3, 9.3], f([8, 4, 12, 8])]].map(([a, b, c]) => ({ from: a, to: b, faces: c }));
+  const w = Motor.novo(), p = 'assets/exemplo/textures/item/espada.png'; w.png[p] = { w: 32, h: 32, fw: 32, fh: 32, px }; w.files[p] = new Uint8Array(1); w.files['assets/exemplo/models/item/espada_exemplo.json'] = new TextEncoder().encode(JSON.stringify({ textures: { 0: 'exemplo:item/espada' }, elements: el })); return w;
+}
+
+// ---- lista
+const chaveBusca = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function filtrados() { const q = chaveBusca($('#busca').value), p = $('#fpack').value, t = $('#ftipo').value; return itens.filter(i => (!q || chaveBusca([i.titulo, i.nome, ...Object.values(i.nomes)].join(' ')).includes(q)) && (!p || i.pack === p) && (!t || i.tipo === t)); }
+const olho = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { olho.unobserve(e.target); fila.push(e.target); if (fila.length === 1) roda(); } }, { rootMargin: '200px' }), fila = [];
+async function roda() { while (fila.length) { const c = fila[0]; if (c.isConnected) { miniatura(c); await dorme(); } fila.shift(); } }
+function miniatura(c) {
+  const it = c.item, q = Desenho.tela(132, 118); let ok = true;
+  try { const pr = Motor.preparar(v, it), fr = it.slot ? -1 : 1; Desenho.render(q, pr, { larg: 66, frente: fr }); Desenho.render(q, pr, { x0: 66, larg: 66, frente: fr, zonas: true, limpa: false }); } catch (e) { ok = false; it.ligado = false; it.erro = true; }
+  c.width = 132; c.height = 118; const g = c.getContext('2d'); if (ok) g.putImageData(new ImageData(q.px, 132, 118), 0, 0); else { g.fillStyle = '#fff'; g.font = '13px sans-serif'; g.fillText(t('falhou'), 10, 60); }
+}
+function cartao(it) {
+  const d = document.createElement('div'); d.className = 'c' + (it === atual ? ' on' : '') + (it.ligado ? '' : ' fora'); it.el = d;
+  const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('b'), s = document.createElement('i'); c.item = it; n.textContent = it.titulo; s.textContent = nomeTipo(it.tipo) + ' · ' + nomeOrigem(it.origem); b.append(c, n, s); b.onclick = () => escolhe(it, true);
+  const l = document.createElement('label'), k = document.createElement('input'); k.type = 'checkbox'; k.checked = it.ligado; k.setAttribute('aria-label', t('incluir', it.titulo)); k.onchange = () => { it.ligado = k.checked; d.classList.toggle('fora', !it.ligado); conta(); }; l.append(k); d.append(b); if (!exemplo) d.append(l);
+  if (it.pronto && it.pronto.mudou) { const m = document.createElement('em'); m.textContent = t('corrigida'); d.append(m); } olho.observe(c); return d;
+}
+function lista() { fila.length = Math.min(fila.length, 1); const F = filtrados(); $('#lista').replaceChildren(...F.slice(0, limite).map(cartao)); $('#mais').hidden = F.length <= limite; if (!F.length && !exemplo) { const p = document.createElement('p'); p.className = 'dica'; p.textContent = t('nada'); $('#lista').append(p); } }
+function conta() { const n = itens.filter(i => i.ligado).length; $('#baixar').disabled = exemplo || !n || ocupado; if (!exemplo && !ocupado) diz(() => n === 1 ? t('marcado1') : t('marcados', n)); }
+
+// ---- arquivos
+async function recebe(fs) {
+  if (ocupado || !fs.length) return; ocupado = true; conta(); const novo = exemplo ? Motor.novo() : v; let abriu = 0; const ruins = [];
+  for (const f of fs) { diz(() => t('abrindo', f.name)); await dorme(); try { Motor.abrir(new Uint8Array(await f.arrayBuffer()), f.name, novo); abriu++; } catch (e) { ruins.push(f.name); } }
+  if (abriu) {
+    diz(() => t('procurando')); await dorme(); novo.json = {}; let achou = []; try { achou = Motor.procurar(novo, Textos.JOGO[Textos.idx()]); } catch (e) { ruins.push(e.message); }
+    if (achou.length) {
+      const antes = new Map(exemplo ? [] : itens.map(i => [i.id, i])); v = novo; itens = achou.map(i => { const a = antes.get(i.id); if (a) { i.ligado = a.ligado; if (a.pronto && a.pronto.mudou) i.pronto = a.pronto; } return i; }); exemplo = false; limite = 60; desfaz = [];
+      $('#filtros').hidden = false; if (!nomeMexido) $('#pnome').value = fs[0].name.replace(/\.[^.]+$/, '').replace(/[-_ ]?v?\d[\w.+-]*$/, '').replace(/[^\p{L}\p{N} ._-]/gu, ' ').trim().slice(0, 40) || t('meuPack'); cabecalho(); lista(); escolhe(itens[0]);
+    }
+    ocupado = false; conta(); if (!achou.length) diz(() => t('vazio'));
+  }
+  ocupado = false; if (ruins.length) diz(() => t('naoAbriu', ruins.join(', '))); $('#baixar').disabled = exemplo || !itens.some(i => i.ligado);
+}
+$('#arquivos').onchange = e => { recebe([...e.target.files]); e.target.value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); $('#solta').classList.add('sobre'); }); addEventListener('dragleave', e => { if (!e.relatedTarget) $('#solta').classList.remove('sobre'); });
+addEventListener('drop', e => { e.preventDefault(); $('#solta').classList.remove('sobre'); recebe([...e.dataTransfer.files]); });
+for (const [s, e] of [['#busca', 'oninput'], ['#fpack', 'onchange'], ['#ftipo', 'onchange']]) $(s)[e] = () => { limite = 60; lista(); };
+$('#mais').onclick = () => { limite += 60; lista(); }; const liga = b => () => { for (const i of filtrados()) if (!i.erro) i.ligado = b; lista(); conta(); }; $('#todos').onclick = liga(true); $('#nenhum').onclick = liga(false);
+
+// ---- ver e corrigir
+const cv = $('#cv'), g2 = cv.getContext('2d'); let T = Desenho.tela(1, 1), pede = 0;
+function escolhe(it, rola) {
+  if (atual && atual.el) atual.el.classList.remove('on'); atual = it; if (it.el) it.el.classList.add('on'); giro = it.slot ? 0.4 : 0.35; incl = 0; zoom = 1; desfaz = []; legenda();
+  if (rola && matchMedia('(max-width:860px)').matches) $('#ver').scrollIntoView({ block: 'start' }); botoes(); pinta();
+}
+function pinta() { if (!pede) pede = requestAnimationFrame(() => { pede = 0; desenha(); }); }
+function desenha() {
+  if (!atual) return; const r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1), W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k)); if (T.w !== W || T.h !== H) { T = Desenho.tela(W, H); cv.width = W; cv.height = H; }
+  let pr; try { pr = Motor.preparar(v, atual); } catch (e) { g2.clearRect(0, 0, W, H); $('#ajuda').textContent = t('naoAbriu', e.message); return; } Desenho.render(T, pr, { giro, incl, zoom, zonas, marca, frente: atual.slot ? -1 : 1 }); g2.putImageData(new ImageData(T.px, W, H), 0, 0);
+  $('#ajuda').textContent = t(ferr === 'girar' ? 'ajGirar' : 'ajPinta');
+}
+new ResizeObserver(pinta).observe(cv);
+function botoes() {
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === ferr)); $('#palco').classList.toggle('pinta', ferr !== 'girar'); $('#modo').setAttribute('aria-pressed', zonas); $('#desfaz').disabled = !desfaz.length; $('#auto').disabled = !(atual && atual.pronto && atual.pronto.mudou);
+  document.querySelectorAll('#partes button').forEach((b, i) => { b.setAttribute('aria-pressed', ferr !== 'girar' && i === parte); });
+  $('#expl').textContent = t({ girar: 'exGirar', peca: 'exPeca', cor: 'exCor', pincel: 'exPincel' }[ferr]);
+}
+$('#partes').append(...Desenho.COR.map((cor, i) => { const b = document.createElement('button'), s = document.createElement('s'), n = document.createElement('span'); s.style.background = `rgb(${cor})`; n.dataset.t = 'p' + i; if (i < 6) b.dataset.d = 'd' + i; b.append(s, n); b.onclick = () => { parte = i; if (ferr === 'girar') ferr = 'peca'; zonas = true; marca = -1; botoes(); pinta(); }; b.onpointerenter = e => { if (e.pointerType === 'mouse' && ferr === 'girar') { marca = i; pinta(); } }; b.onpointerleave = () => { if (marca >= 0) { marca = -1; pinta(); } }; return b; }));
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ferr = b.dataset.f; if (ferr !== 'girar') zonas = true; botoes(); pinta(); });
+$('#modo').onclick = () => { zonas = !zonas; botoes(); pinta(); };
+function troca(lista, junto) {               // lista: [superficie, pixel]
+  const pr = atual.pronto, feito = []; for (const [si, i] of lista) pr.sup[si].zonas.forEach((z, q) => { if (z[i] >= 0 && z[i] !== parte) { feito.push([si, q, i, z[i]]); z[i] = parte; } }); if (!feito.length) return;
+  if (junto && desfaz.length) desfaz[desfaz.length - 1].push(...feito); else desfaz.push(feito); if (desfaz.length > 60) desfaz.shift(); pr.mudou = true; botoes(); pinta();
+}
+$('#desfaz').onclick = () => { const f = desfaz.pop(); if (f) { for (const [s, q, i, z] of f.reverse()) atual.pronto.sup[s].zonas[q][i] = z; if (!desfaz.length && atual.pronto.sup.every(s => s.zonas.every((z, q) => z.every((a, i) => a === s.auto[q][i])))) atual.pronto.mudou = false; botoes(); pinta(); refaz(); } };
+$('#auto').onclick = () => { const pr = atual.pronto; pr.sup.forEach(s => s.zonas.forEach((z, q) => z.set(s.auto[q]))); pr.mudou = false; desfaz = []; botoes(); pinta(); refaz(); };
+function refaz() { if (atual.el && atual.el.isConnected) { const n = cartao(atual); const old = [...$('#lista').children].find(c => c.querySelector('canvas')?.item === atual); if (old) old.replaceWith(n); } }
+const pos = e => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * T.w), Math.floor((e.clientY - r.top) / r.height * T.h)]; }, idEm = (x, y) => x >= 0 && y >= 0 && x < T.w && y < T.h ? T.id[y * T.w + x] : -1;
+function age(e, junto) {
+  const [x, y] = pos(e), pr = atual.pronto;
+  if (ferr === 'pincel') { const r = Math.max(3, Math.round(T.w / 110)), S = new Set(); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (a * a + b * b <= r * r) { const k = idEm(x + a, y + b); if (k >= 0) S.add(k); } troca([...S].map(k => [k >>> 24, k & 0xffffff]), junto); return; }
+  const k = idEm(x, y); if (k < 0) return; const s = pr.sup[k >>> 24], i = k & 0xffffff, z0 = s.zonas[0][i], L = [];
+  if (ferr === 'peca') { const p = s.R.piece[i]; pr.sup.forEach((q, n) => { for (let j = 0; j < q.R.piece.length; j++) if (q.R.piece[j] === p && q.zonas[0][j] === z0) L.push([n, j]); }); if (!L.length) L.push([k >>> 24, i]); }
+  else { const c = C => m => [C[m * 3], C[m * 3 + 1], C[m * 3 + 2]], alvo = c(Zonas.hsbAll(s.frames[0]))(i); pr.sup.forEach((q, n) => { const f = c(Zonas.hsbAll(q.frames[0])); for (let j = 0; j < q.zonas[0].length; j++) if (q.zonas[0][j] === z0 && Zonas.parecida(f(j), alvo)) L.push([n, j]); }); }
+  troca(L);
+}
+const dedos = new Map(); let gesto = null;
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (!atual || !atual.pronto) return; if (dedos.size > 1) { gesto = 'pinca'; return; } gesto = ferr !== 'girar' && e.button === 0 && idEm(...pos(e)) >= 0 ? 'pinta' : 'gira'; if (gesto === 'pinta') age(e, false); };
+cv.onpointermove = e => { const a = dedos.get(e.pointerId); if (!a) return; const d = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); }, antes = dedos.size > 1 ? d() : 0; dedos.set(e.pointerId, [e.clientX, e.clientY]); if (gesto === 'pinca' && dedos.size > 1) { zoom = Math.max(0.5, Math.min(8, zoom * d() / (antes || 1))); pinta(); } else if (gesto === 'gira') { giro += (e.clientX - a[0]) * 0.01; incl = Math.max(-1.5, Math.min(1.5, incl + (e.clientY - a[1]) * 0.01)); pinta(); } else if (gesto === 'pinta' && ferr === 'pincel') age(e, true); };
+cv.onpointerup = cv.onpointercancel = e => { dedos.delete(e.pointerId); if (gesto === 'pinta') refaz(); if (!dedos.size) gesto = null; };
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(8, zoom * Math.exp(-e.deltaY * 0.0012))); pinta(); }, { passive: false });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT/.test(document.activeElement.tagName) && desfaz.length) { e.preventDefault(); $('#desfaz').click(); } });
+
+// ---- baixar
+$('#baixar').onclick = async () => {
+  if (ocupado) return; const S = itens.filter(i => i.ligado); if (!S.length) return; ocupado = true; $('#baixar').disabled = true; const nome = ($('#pnome').value.replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim() || t('meuPack'));
+  try {
+    for (let i = 0; i < S.length; i++) { if (i % 4 === 0) { diz(() => t('preparando', i + 1, S.length)); await dorme(); } try { Motor.preparar(v, S[i]); } catch (e) { /* gravar conta o erro */ } }
+    diz(() => t('montando')); await dorme(); const r = Motor.gravar(v, S, nome), arq = nome + (noArtefato ? '.zip' : '.fcp'), blob = new Blob([r.zip]); const resumo = () => t('resumo', r.armas, r.armaduras, (r.zip.length / 1e6).toFixed(1)) + (r.erros.length ? t('fora', r.erros.length, r.erros.slice(0, 3).join('; ')) : '');
+    if (noArtefato) { if (!dl) throw { semDl: true }; await dl.save({ filename: arq, data: blob }); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    diz(() => resumo() + t('arraste', noArtefato ? '.zip' : '.fcp'));
+  } catch (e) { diz(() => e && e.semDl ? t('semDl') : e && e.code === 'declined' ? t('cancelado') : t('erroDl', e && e.message || e)); }
+  ocupado = false; $('#baixar').disabled = false;
+};
+
+// ---- idioma
+let nomeMexido = false; $('#pnome').oninput = () => { nomeMexido = true; };
+function legenda() { if (!atual) return; $('#nome').textContent = atual.titulo; $('#info').textContent = [atual.pack, nomeTipo(atual.tipo), nomeOrigem(atual.origem)].filter(Boolean).join(' · '); }
+function cabecalho() {                       // tudo que muda com a lista e com o idioma
+  $('#tit').textContent = exemplo ? t('exemplo') : itens.length === 1 ? t('achados1') : t('achados', itens.length); $('#sub').textContent = t(exemplo ? 'exemploS' : 'listaS');
+  const op = (el, nome, vals, f) => { const antes = el.value, o = [...new Set(vals)].map(x => [f(x), x]).sort((a, b) => a[0].localeCompare(b[0])); el.replaceChildren(new Option(nome, ''), ...o.map(([a, x]) => new Option(a, x))); el.value = o.some(x => x[1] === antes) ? antes : ''; }; op($('#fpack'), t('todosMods'), itens.map(i => i.pack), x => x); op($('#ftipo'), t('todosTipos'), itens.map(i => i.tipo), nomeTipo);
+  const A = [...new Set(v.avisos.map(a => t(...a)))]; $('#avisos').hidden = !A.length; $('#avisos summary').textContent = A.length === 1 ? t('aviso1') : t('avisos', A.length); $('#avisos ul').replaceChildren(...A.slice(0, 80).map(a => { const l = document.createElement('li'); l.textContent = a; return l; }));
+}
+function idioma(l) {
+  Textos.usar(l); const n = Textos.idx(); document.documentElement.lang = Textos.HTML[n]; document.title = t('titulo'); $('#lingua').value = Textos.atual();
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); document.querySelectorAll('[data-a]').forEach(e => e.setAttribute('aria-label', t(e.dataset.a))); document.querySelectorAll('[data-p]').forEach(e => { e.placeholder = t(e.dataset.p); }); document.querySelectorAll('[data-d]').forEach(e => { e.title = t(e.dataset.d); });
+  if (exemplo) itens.forEach(i => { i.nomes = {}; i.semNome = t('espada'); i.pack = t('exemplo'); }); if (exemplo && !nomeMexido) $('#pnome').value = t('meuPack'); Motor.titular(itens, Textos.JOGO[n]); cabecalho(); botoes(); lista(); legenda(); pinta(); if (fala) diz(fala);
+}
+$('#lingua').append(...Textos.LINGUAS.map((l, i) => new Option(Textos.NOMES[i], l))); $('#lingua').onchange = e => { idioma(e.target.value); try { localStorage.setItem('fc-lingua', e.target.value); } catch { /* sem memoria, so nao lembra */ } };
+let guardada = null; try { guardada = localStorage.getItem('fc-lingua'); } catch { /* idem */ }
+v = criaExemplo(); itens = Motor.procurar(v); fala = () => t('comece'); escolhe(itens[0]); idioma(Textos.LINGUAS.includes(guardada) ? guardada : (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2).toLowerCase()).find(l => Textos.LINGUAS.includes(l)) || 'en');
+}</script>
+</body></html>
